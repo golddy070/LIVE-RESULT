@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a43">
+  <title>LIVE RESULT</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div><strong class="brand">LIVE RESULT</strong><p id="tagline">Daily market information</p></div>
+    <label class="language"><span class="sr-only">Language</span><select id="language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select></label>
+  </header>
+  <main>
+    <section class="intro"><h1 id="pageTitle">Today's Results</h1><p id="notice">Demo display — results are sample placeholders until connected to verified data.</p></section>
+    <section id="markets" class="markets" aria-live="polite"></section>
+    <section class="fun-zone"><h2 id="funTitle">Fun Zone</h2><p id="funDescription">A random number game for entertainment only. Not connected to market results.</p><div class="fun-row"><output id="randomNumber">---</output><button id="spinButton">Generate</button></div></section>
+  </main>
+  <dialog id="chartDialog"><div class="dialog-head"><h2 id="chartTitle">Chart</h2><button id="closeChart" class="close" aria-label="Close">×</button></div><p>Chart history will appear here when verified historical data is connected.</p></dialog>
+  <footer><p>LIVE RESULT · Information display</p></footer>
+  <script src="app.js"></script>
+</body>
+</html>
