@@ -132,3 +132,54 @@ document.querySelectorAll("[data-placeholder-link]").forEach(a=>a.addEventListen
 setupWheel("singleWheel","singlePopup","singleWinner",10);
 setupWheel("doubleWheel","doublePopup","doubleWinner",100);
 setLanguage("en");
+
+
+// Supabase public result feed. Visitors have read-only access through the table's RLS policy.
+const LIVE_RESULT_SUPABASE_URL="https://mazmpqbenduljkklkstm.supabase.co";
+const LIVE_RESULT_SUPABASE_KEY="sb_publishable_G4erXVdOECXxkCI6JpJvyQ_WSAq7aTX";
+function cleanPublicText(value,max=160){return String(value??"").replace(/[<>]/g,"").slice(0,max);}
+async function loadPublishedLiveResult(){
+  try{
+    const response=await fetch(LIVE_RESULT_SUPABASE_URL+"/rest/v1/live_result_data?id=eq.1&select=data",{headers:{apikey:LIVE_RESULT_SUPABASE_KEY,Authorization:"Bearer "+LIVE_RESULT_SUPABASE_KEY}});
+    if(!response.ok)throw new Error("Result service unavailable");
+    const rows=await response.json();
+    if(!rows.length||!rows[0].data)return;
+    const published=rows[0].data;
+    if(Array.isArray(published.markets)){
+      published.markets.forEach((saved,i)=>{
+        if(!saved||!markets[i])return;
+        markets[i].name=cleanPublicText(saved.name,50)||markets[i].name;
+        markets[i].openTime=/^([01]\\d|2[0-3]):[0-5]\\d$/.test(saved.openTime||"")?saved.openTime:markets[i].openTime;
+        markets[i].closeTime=/^([01]\\d|2[0-3]):[0-5]\\d$/.test(saved.closeTime||"")?saved.closeTime:markets[i].closeTime;
+        markets[i].result=cleanPublicText(saved.result,40)||"—";
+        markets[i].active=saved.active!==false;
+      });
+    }
+    markets.forEach(m=>{m.todaySlide=null;m.todaySlideDate=null;});
+    const today=istParts(),todayKey=today.year+"-"+today.month+"-"+today.day;
+    (published.slides||[]).filter(s=>s&&s.date===todayKey).forEach(s=>{
+      const market=markets.find(m=>m.name===s.marketName);
+      if(market){market.todaySlideDate=todayKey;market.todaySlide={title:cleanPublicText(s.title,100),lead:cleanPublicText(s.lead,180),line1:cleanPublicText(s.line1,180),line2:cleanPublicText(s.line2,180),line3:cleanPublicText(s.line3,180)};}
+    });
+    const announcement=published.announcement||{};
+    $("announcement").hidden=!(announcement.active&&announcement.message);
+    $("announcementTitle").textContent=cleanPublicText(announcement.title,100)||"ANNOUNCEMENT";
+    $("announcementMessage").textContent=cleanPublicText(announcement.message,1000);
+    renderMarkets();
+  }catch(error){console.warn("LIVE RESULT cloud sync:",error.message);}
+}
+renderScheduledContent=function(){
+  const now=istParts();
+  const visible=markets.filter(m=>marketIsVisible(m,now));
+  $("liveRows").innerHTML=visible.length?visible.map(m=>'<div class="live-row"><strong class="live-market">'+cleanPublicText(m.name,50)+'</strong><span class="live-status">'+(m.result&&m.result!=="—"?cleanPublicText(m.result,40):"Result Loading...")+'</span><span class="live-pill"><i></i>LIVE</span></div>').join(""):'<p class="empty-copy">Market updates will appear here at their scheduled times.</p>';
+  const todayKey=now.year+"-"+now.month+"-"+now.day;
+  const slides=markets.filter(m=>m.active!==false&&m.todaySlide&&m.todaySlideDate===todayKey);
+  $("marketSlides").hidden=!slides.length;
+  $("slidesTrack").innerHTML=slides.map(m=>{
+    const s=m.todaySlide;
+    const lines=[s.line1,s.line2,s.line3].filter(Boolean).map(v=>cleanPublicText(v,180)).join("\\n");
+    return '<article class="market-slide"><h3>'+cleanPublicText(s.title||m.name,100)+'</h3>'+(s.lead?'<p class="slide-lead">'+cleanPublicText(s.lead,180)+'</p>':"")+'<p class="slide-lines">'+lines+'</p><p class="slide-foot">Today\'s market information</p></article>';
+  }).join("");
+};
+loadPublishedLiveResult();
+setInterval(loadPublishedLiveResult,30000);
