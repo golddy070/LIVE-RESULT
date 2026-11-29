@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="LIVE RESULT — market information, updates and charts.">
   <title>LIVE RESULT</title>
-  <link rel="stylesheet" href="styles.css?v=all-market-chart-4">
+  <link rel="stylesheet" href="styles.css?v=weekly-market-chart-5">
 </head>
 <body>
 
@@ -120,15 +120,17 @@
 
   <footer class="site-footer"><p id="footerText">LIVE RESULT</p><a class="admin-entry" href="admin.html">Admin Login</a></footer>
 
-  <dialog id="chartDialog" class="chart-dialog">
-    <div class="dialog-head"><div><span class="eyebrow">MARKET CHART</span><h2 id="chartTitle">CHART</h2></div><button id="closeChart" class="dialog-close" type="button" aria-label="Close">×</button></div>
-    <label class="double-only-control"><input id="doubleOnlyToggle" type="checkbox"> <span>DOUBLE DIGIT ONLY</span></label><div id="allChartsContent" class="all-charts-content"></div>
-  </dialog>
+  <dialog id="chartDialog" class="chart-dialog chart-fullscreen">
+ <div class="dialog-head"><div><span class="eyebrow">MARKET CHART</span><h2 id="chartTitle">MARKET CHART</h2></div><button id="closeChart" class="dialog-close" type="button" aria-label="Close">×</button></div>
+ <section class="chart-latest"><span class="eyebrow">LATEST RESULT</span><div id="chartLatestResult" class="result-number">—</div></section>
+ <div class="chart-mode-switch" role="group" aria-label="Chart type"><button id="panelChartToggle" type="button" class="selected" aria-pressed="true">PANEL CHART</button><button id="jodiChartToggle" type="button" aria-pressed="false">JODI CHART</button></div>
+ <div id="allChartsContent" class="all-charts-content"></div>
+</dialog>
   <dialog id="marketPicker" class="chart-dialog">
     <div class="dialog-head"><div><span class="eyebrow">SELECT A MARKET</span><h2 id="pickerTitle">CHARTS</h2></div><button id="closePicker" class="dialog-close" type="button" aria-label="Close">×</button></div>
     <div id="pickerMarkets" class="picker-markets"></div>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=all-market-chart-4"></script>
+  <script src="app.js?v=weekly-market-chart-5"></script>
 </body>
 </html>
