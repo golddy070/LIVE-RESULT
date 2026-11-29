@@ -144,3 +144,29 @@ body.dark .market-slide .slide-lead{color:#e1eaff}
 .all-charts-content{display:block}.all-chart-market{padding:12px 0 18px;border-bottom:1px solid var(--line)}.all-chart-market:last-child{border-bottom:0}.all-chart-market h3{margin:0 0 8px;font-size:16px;font-weight:950;color:var(--text)}
 .result-chart{min-width:0;border-spacing:2px}.result-chart th{font-size:10px;padding:6px 1px}.chart-day{min-height:78px;padding:3px 1px}.chart-day>small{font-size:8px;margin-bottom:4px}.chart-digits{grid-template-rows:repeat(3,14px);font-size:9px;font-weight:800}.chart-digits b{font-size:15px;font-weight:1000;line-height:1.1}.chart-double-only{min-height:48px;display:grid;place-items:center;font-size:18px;font-weight:1000;color:var(--blue)}.chart-week-range td{padding:7px 3px 3px;text-align:left;font-size:10px;font-weight:900;color:var(--muted);background:transparent}
 @media(max-width:420px){.result-chart{border-spacing:1px}.result-chart th{font-size:9px}.chart-day{min-height:70px}.chart-digits{grid-template-rows:repeat(3,13px);font-size:8px}.chart-digits b{font-size:13px}.chart-double-only{font-size:16px}}
+
+/* Dedicated full-screen per-market weekly chart */
+.chart-dialog.chart-fullscreen{position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100%;max-height:none;border:0;border-radius:0;padding:18px 12px 28px;overflow:auto;background:var(--page);color:var(--text)}
+.chart-fullscreen .dialog-head{position:sticky;top:-18px;z-index:3;padding:12px 0;background:var(--page);border-bottom:1px solid var(--line)}
+.chart-latest{margin:14px 0 10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-align:center}
+.chart-latest .result-number{margin:5px 0 0;min-height:0}
+.result-red,.chart-red-digits,.chart-jodi-only{color:#e00016!important}
+.chart-red-digits b{color:#e00016!important}
+.holiday-star{color:#e00016;font-size:1.35em;font-weight:1000;line-height:1}
+.chart-holiday-star{font-size:38px;padding:12px 0}
+.chart-mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 16px}
+.chart-mode-switch button{border:1px solid var(--line);border-radius:10px;padding:12px 8px;background:var(--surface);color:var(--text);font-size:13px;font-weight:950}
+.chart-mode-switch button.selected{background:#e00016;color:#fff;border-color:#e00016}
+.result-chart{min-width:640px;border-spacing:3px}
+.result-chart th{font-size:12px;padding:9px 3px}
+.result-chart .chart-date-heading{width:105px}
+.chart-range-cell{background:var(--surface-soft);border:1px solid var(--line);border-radius:8px;text-align:center;padding:8px 3px!important;vertical-align:middle!important}
+.chart-range-cell strong,.chart-range-cell span{display:block;font-size:11px;line-height:1.6}
+.chart-range-cell span{color:var(--muted);font-weight:800}
+.chart-day{min-height:94px;padding:5px 2px}
+.chart-day>small{font-size:10px}
+.chart-digits{grid-template-rows:repeat(3,19px);font-size:14px}
+.chart-digits b{font-size:12px}
+.chart-jodi-only{min-height:58px;display:grid;place-items:center;font-size:24px;font-weight:1000}
+.chart-raw{font-size:12px}
+@media(max-width:480px){.chart-dialog.chart-fullscreen{padding:12px 8px 24px}.chart-fullscreen .dialog-head{top:-12px}.result-chart{min-width:600px}.chart-range-cell{width:95px}.chart-range-cell strong{font-size:10px}.chart-day{min-height:86px}}
