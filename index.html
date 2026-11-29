@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="LIVE RESULT — market information, updates and charts.">
   <title>LIVE RESULT</title>
-  <link rel="stylesheet" href="styles.css?v=market-auto-chart-3">
+  <link rel="stylesheet" href="styles.css?v=all-market-chart-4">
 </head>
 <body>
 
@@ -122,13 +122,13 @@
 
   <dialog id="chartDialog" class="chart-dialog">
     <div class="dialog-head"><div><span class="eyebrow">MARKET CHART</span><h2 id="chartTitle">CHART</h2></div><button id="closeChart" class="dialog-close" type="button" aria-label="Close">×</button></div>
-    <p id="chartNotice">Historical chart details will be finalized in a later design step.</p>
+    <label class="double-only-control"><input id="doubleOnlyToggle" type="checkbox"> <span>DOUBLE DIGIT ONLY</span></label><div id="allChartsContent" class="all-charts-content"></div>
   </dialog>
   <dialog id="marketPicker" class="chart-dialog">
     <div class="dialog-head"><div><span class="eyebrow">SELECT A MARKET</span><h2 id="pickerTitle">CHARTS</h2></div><button id="closePicker" class="dialog-close" type="button" aria-label="Close">×</button></div>
     <div id="pickerMarkets" class="picker-markets"></div>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=market-auto-chart-3"></script>
+  <script src="app.js?v=all-market-chart-4"></script>
 </body>
 </html>
