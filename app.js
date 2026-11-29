@@ -127,7 +127,9 @@ function chartParts(value){
   return {open,jodi,close};
 }
 function isHolidayValue(value){return /^(?:HOLIDAY|\*{3,}|#{3,}|BAND)$/i.test(String(value||"").trim());}
-function renderMainResult(value){const clean=cleanPublicText(value,40);return isHolidayValue(clean)?'<span class="holiday-star" aria-label="Holiday">★</span>':'<span class="result-red">'+clean+'</span>';}
+const RED_JODI_VALUES=new Set(["11","16","22","27","33","38","44","49","50","55","61","66","72","77","83","88","94","99","00","05"]);
+function isRedJodi(value){return RED_JODI_VALUES.has(String(value||"").trim().padStart(2,"0"));}
+function renderMainResult(value){const clean=cleanPublicText(value,40);if(isHolidayValue(clean))return '<span class="holiday-star" aria-label="Holiday">★</span>';const p=chartParts(clean);if(p.jodi)return clean.replace(p.jodi,'<span class="result-red">'+p.jodi+'</span>');return clean;}
 let activeChartMarketIndex=0;
 let chartViewMode="panel";
 function chartDateObject(iso){return new Date(String(iso)+"T12:00:00");}
@@ -140,8 +142,8 @@ function renderChartDay(record){
  if(isHolidayValue(record.value))return '<td><div class="chart-day"><small>'+dateLabel+'</small><div class="holiday-star chart-holiday-star">★</div></div></td>';
  const p=chartParts(record.value);
  if(!p.open&&!p.jodi&&!p.close)return '<td><div class="chart-day"><small>'+dateLabel+'</small><span class="chart-raw">'+cleanPublicText(record.value,35)+'</span></div></td>';
- if(chartViewMode==="jodi")return '<td><div class="chart-day"><small>'+dateLabel+'</small><div class="chart-jodi-only">'+(p.jodi||"—")+'</div></div></td>';
- return '<td><div class="chart-day"><small>'+dateLabel+'</small><div class="chart-digits chart-red-digits"><span>'+(p.open[0]||"")+'</span><b></b><span>'+(p.close[0]||"")+'</span><span>'+(p.open[1]||"")+'</span><b>'+(p.jodi||"")+'</b><span>'+(p.close[1]||"")+'</span><span>'+(p.open[2]||"")+'</span><b></b><span>'+(p.close[2]||"")+'</span></div></div></td>';
+ if(chartViewMode==="jodi")return '<td><div class="chart-day"><small>'+dateLabel+'</small><div class="chart-jodi-only '+(isRedJodi(p.jodi)?"result-red":"")+'">'+(p.jodi||"—")+'</div></div></td>';
+ return '<td><div class="chart-day"><small>'+dateLabel+'</small><div class="chart-digits"><span>'+(p.open[0]||"")+'</span><b></b><span>'+(p.close[0]||"")+'</span><span>'+(p.open[1]||"")+'</span><b class="'+(isRedJodi(p.jodi)?"result-red":"")+'">'+(p.jodi||"")+'</b><span>'+(p.close[1]||"")+'</span><span>'+(p.open[2]||"")+'</span><b></b><span>'+(p.close[2]||"")+'</span></div></div></td>';
 }
 function renderChartHistory(records){
  if(!records.length)return '<p class="empty-copy">No chart history has been published for this market yet.</p>';
