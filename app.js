@@ -1,11 +1,37 @@
+// Market schedules and today's slide content will be supplied by the admin dashboard.
+// Keep updateTime empty until an admin sets the market's daily IST schedule.
 const markets=[
-  {name:"KALYAN",result:"—"},
-  {name:"MILAN DAY",result:"—"},
-  {name:"RAJDHANI",result:"—"},
-  {name:"MAIN BAZAAR",result:"—"},
-  {name:"SHRIDEVI",result:"—"},
-  {name:"PADMAVATI",result:"—"}
+  {name:"KALYAN",result:"—",updateTime:null,todaySlide:null},
+  {name:"MILAN DAY",result:"—",updateTime:null,todaySlide:null},
+  {name:"RAJDHANI",result:"—",updateTime:null,todaySlide:null},
+  {name:"MAIN BAZAAR",result:"—",updateTime:null,todaySlide:null},
+  {name:"SHRIDEVI",result:"—",updateTime:null,todaySlide:null},
+  {name:"PADMAVATI",result:"—",updateTime:null,todaySlide:null}
 ];
+const IST_ZONE="Asia/Kolkata";
+function istParts(){
+  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:IST_ZONE,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+  return Object.fromEntries(parts.filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
+}
+function marketIsDue(m,now){
+  if(!m.updateTime||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(m.updateTime))return false;
+  return now.hour+now.minute/60 >= Number(m.updateTime.slice(0,2))+Number(m.updateTime.slice(3,5))/60;
+}
+function renderScheduledContent(){
+  const now=istParts();
+  const due=markets.filter(m=>marketIsDue(m,now));
+  $("liveRows").innerHTML=due.length?due.map(m=>`<div class="live-row"><strong class="live-market">${m.name}</strong><span class="live-status">Result Loading...</span><span class="live-pill"><i></i>LIVE</span></div>`).join(""):'<p class="empty-copy">Market updates will appear here at their scheduled times.</p>';
+  $("marketSlides").hidden=true;
+  const slides=due.filter(m=>m.todaySlide&&typeof m.todaySlide==="object");
+  if(slides.length){
+    $("marketSlides").hidden=false;
+    $("slidesTrack").innerHTML=slides.map(m=>{
+      const s=m.todaySlide;
+      const lines=[s.line1,s.line2,s.line3].filter(Boolean).map(v=>String(v).replace(/[<>]/g,"")).join("\\n");
+      return `<article class="market-slide"><h3>${String(s.title||m.name).replace(/[<>]/g,"")}</h3>${s.lead?`<p class="slide-lead">${String(s.lead).replace(/[<>]/g,"")}</p>`:""}<p class="slide-lines">${lines}</p><p class="slide-foot">Today's market information</p></article>`;
+    }).join("");
+  }else{$("slidesTrack").innerHTML="";}
+}
 const translations={
  en:{live:"LIVE UPDATE",results:"ALL MARKET RESULTS",fun:"FUN ZONE",funDesc:"Spin the wheels for entertainment only. These games are not connected to market results.",single:"SINGLE DIGIT ROULETTE",double:"DOUBLE DIGIT ROULETTE",tap:"Tap the wheel to spin",chart:"CHART",cartoon:"CARTOON",blogs:"BLOGS / COMMUNITY",contact:"CONTACT"},
  hi:{live:"लाइव अपडेट",results:"सभी बाजार के परिणाम",fun:"मनोरंजन क्षेत्र",funDesc:"केवल मनोरंजन के लिए पहिया घुमाएं। ये खेल बाजार के परिणामों से जुड़े नहीं हैं।",single:"एक अंक रूलेट",double:"दो अंक रूलेट",tap:"घुमाने के लिए पहिये को छुएं",chart:"चार्ट",cartoon:"कार्टून",blogs:"ब्लॉग / समुदाय",contact:"संपर्क"},
@@ -15,9 +41,9 @@ const $=id=>document.getElementById(id);
 let toastTimer;
 function toast(message){const node=$("toast");node.textContent=message;node.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.remove("show"),2300);}
 function renderMarkets(){
-  $("liveRows").innerHTML=markets.map(m=>`<div class="live-row"><strong class="live-market">${m.name}</strong><span class="live-status">Result Loading...</span></div>`).join("");
   $("markets").innerHTML=markets.map((m,i)=>`<article class="market"><div class="market-head"><h3>${m.name}</h3><button class="chart-button" type="button" data-chart="${i}">CHART</button></div><div class="result-number">${m.result}</div></article>`).join("");
   $("pickerMarkets").innerHTML=markets.map((m,i)=>`<button type="button" data-pick-chart="${i}">${m.name}</button>`).join("");
+  renderScheduledContent();
 }
 function setLanguage(lang){
   const t=translations[lang]||translations.en;
@@ -63,6 +89,7 @@ function setupWheel(canvasId,popupId,winnerId,count){
   canvas.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();spin();}});
 }
 renderMarkets();
+setInterval(renderScheduledContent,15000);
 $("language").addEventListener("change",e=>setLanguage(e.target.value));
 $("themeToggle").addEventListener("click",()=>{
   const dark=document.body.classList.toggle("dark");$("themeIcon").textContent=dark?"🌙":"☀️";
