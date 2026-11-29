@@ -22,7 +22,7 @@ function istParts(){
 }
 function clockMinutes(value){const [h,m]=value.split(":").map(Number);return h*60+m;}
 function marketIsVisible(m,now){
-  if(!m.active)return false;
+  if(m.active===false)return false;
   const open=clockMinutes(m.openTime),close=clockMinutes(m.closeTime);
   const nowMinutes=Number(now.hour)*60+Number(now.minute);
   const windowStart=(open-10+1440)%1440;
