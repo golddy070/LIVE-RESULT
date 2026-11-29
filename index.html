@@ -6,9 +6,11 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="LIVE RESULT — market information, updates and charts.">
   <title>LIVE RESULT</title>
-  <link rel="stylesheet" href="styles.css?v=borderfix1">
+  <link rel="stylesheet" href="styles.css?v=market-schedule-slides1">
 </head>
 <body>
+
+  <main id="home" class="page-shell">
   <header class="site-header">
     <div class="brand-wrap">
       <a class="brand" href="#home" aria-label="LIVE RESULT home">LIVE RESULT</a>
@@ -33,8 +35,6 @@
       </div>
     </div>
   </header>
-
-  <main id="home" class="page-shell">
     <section id="announcement" class="announcement" hidden aria-live="polite">
       <div class="announcement-icon">📢</div>
       <h2 id="announcementTitle">ANNOUNCEMENT</h2>
@@ -89,6 +89,15 @@
     <section class="cartoon-section section-block" aria-labelledby="cartoonHeading">
       <div class="section-heading"><span class="eyebrow" id="cartoonEyebrow">A LITTLE FUN</span><h2 id="cartoonHeading">CARTOON</h2></div>
       <div class="image-placeholder" id="cartoonPlaceholder">Admin-uploaded cartoon image will appear here.</div>
+    </section>
+
+    <section class="slides-section section-block" id="marketSlides" aria-labelledby="slidesHeading" hidden>
+      <div class="section-heading">
+        <span class="eyebrow" id="slidesEyebrow">TODAY'S MARKET INFO</span>
+        <h2 id="slidesHeading">SLIDES</h2>
+        <p id="slidesHint">Swipe to view today's market information</p>
+      </div>
+      <div class="slides-track" id="slidesTrack" aria-live="polite"></div>
     </section>
 
     <section class="blog-section section-block" aria-labelledby="blogHeading">
