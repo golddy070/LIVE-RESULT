@@ -57,7 +57,7 @@ let toastTimer;
 function toast(message){const node=$("toast");node.textContent=message;node.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.remove("show"),2300);}
 function renderMarkets(){
   const visibleMarkets=markets.map((m,i)=>({m,i})).filter(x=>x.m.active!==false);
-  $("markets").innerHTML=visibleMarkets.map(({m,i})=>`<article class="market"><div class="market-head"><h3>${m.name}</h3><button class="chart-button" type="button" data-chart="${i}">CHART</button></div><div class="result-number">${m.result}</div></article>`).join("");
+  $("markets").innerHTML=visibleMarkets.map(({m,i})=>`<article class="market"><div class="market-head"><h3>${m.name}</h3><button class="chart-button" type="button" data-chart="${i}">CHART</button></div><div class="result-number">${renderMainResult(m.result)}</div></article>`).join("");
   $("pickerMarkets").innerHTML=visibleMarkets.map(({m,i})=>`<button type="button" data-pick-chart="${i}">${m.name}</button>`).join("");
   renderScheduledContent();
 }
@@ -126,47 +126,57 @@ function chartParts(value){
   const close=/^\d{3}$/.test(parts[2]||"")?parts[2]:"";
   return {open,jodi,close};
 }
-function renderChartHistory(records,doubleOnly=false){
-  if(!records.length)return '<p class="empty-copy">No chart history has been published for this market yet.</p>';
-  const sorted=records.slice().sort((a,b)=>a.date.localeCompare(b.date));
-  const days=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-  const grouped=new Map();
-  sorted.forEach(r=>{
-    const d=new Date(r.date+"T12:00:00+05:30");
-    if(Number.isNaN(d.getTime()))return;
-    const mondayOffset=(d.getDay()+6)%7;
-    const monday=new Date(d);monday.setDate(d.getDate()-mondayOffset);
-    const key=monday.getFullYear()+"-"+String(monday.getMonth()+1).padStart(2,"0")+"-"+String(monday.getDate()).padStart(2,"0");
-    if(!grouped.has(key))grouped.set(key,[]);
-    grouped.get(key).push(r);
-  });
-  return '<div class="chart-week-scroll"><table class="result-chart"><thead><tr>'+days.map(d=>'<th>'+d+'</th>').join("")+'</tr></thead><tbody>'+
-    Array.from(grouped.entries()).map(([weekStart,week])=>{
-      const cells=Array(7).fill(null);
-      week.forEach(r=>{const d=new Date(r.date+"T12:00:00+05:30");const col=(d.getDay()+6)%7;cells[col]=r;});
-      const first=new Date(weekStart+"T12:00:00+05:30");
-      const last=new Date(first);last.setDate(first.getDate()+6);
-      const fmt=d=>String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear();
-      return '<tr class="chart-week-range"><td colspan="7">'+fmt(first)+' – '+fmt(last)+'</td></tr><tr>'+cells.map(r=>{
-        if(!r)return '<td class="chart-empty"></td>';
-        const p=chartParts(r.value);
-        if(doubleOnly)return '<td><div class="chart-day"><small>'+cleanPublicText(r.date.slice(8,10)+"/"+r.date.slice(5,7),5)+'</small><div class="chart-double-only">'+(p.jodi||"")+'</div></div></td>';
-        if(!p.open&&!p.jodi&&!p.close)return '<td><div class="chart-day"><small>'+cleanPublicText(r.date.slice(8,10)+"/"+r.date.slice(5,7),5)+'</small><span class="chart-raw">'+cleanPublicText(r.value,35)+'</span></div></td>';
-        return '<td><div class="chart-day"><small>'+cleanPublicText(r.date.slice(8,10)+"/"+r.date.slice(5,7),5)+'</small><div class="chart-digits"><span>'+(p.open[0]||"")+'</span><b></b><span>'+(p.close[0]||"")+'</span><span>'+(p.open[1]||"")+'</span><b>'+p.jodi+'</b><span>'+(p.close[1]||"")+'</span><span>'+(p.open[2]||"")+'</span><b></b><span>'+(p.close[2]||"")+'</span></div></div></td>';
-      }).join("")+'</tr>';
-    }).join("")+'</tbody></table></div>';
+function isHolidayValue(value){return /^(?:HOLIDAY|\*{3,}|#{3,}|BAND)$/i.test(String(value||"").trim());}
+function renderMainResult(value){const clean=cleanPublicText(value,40);return isHolidayValue(clean)?'<span class="holiday-star" aria-label="Holiday">★</span>':'<span class="result-red">'+clean+'</span>';}
+let activeChartMarketIndex=0;
+let chartViewMode="panel";
+function chartDateObject(iso){return new Date(String(iso)+"T12:00:00");}
+function dateKey(date){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
+function mondayOf(date){const d=new Date(date);d.setDate(d.getDate()-((d.getDay()+6)%7));return d;}
+function formatChartDate(date){return String(date.getDate()).padStart(2,"0")+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+date.getFullYear();}
+function renderChartDay(record){
+ if(!record)return '<td class="chart-empty"></td>';
+ const date=chartDateObject(record.date),dateLabel=formatChartDate(date);
+ if(isHolidayValue(record.value))return '<td><div class="chart-day"><small>'+dateLabel+'</small><div class="holiday-star chart-holiday-star">★</div></div></td>';
+ const p=chartParts(record.value);
+ if(!p.open&&!p.jodi&&!p.close)return '<td><div class="chart-day"><small>'+dateLabel+'</small><span class="chart-raw">'+cleanPublicText(record.value,35)+'</span></div></td>';
+ if(chartViewMode==="jodi")return '<td><div class="chart-day"><small>'+dateLabel+'</small><div class="chart-jodi-only">'+(p.jodi||"—")+'</div></div></td>';
+ return '<td><div class="chart-day"><small>'+dateLabel+'</small><div class="chart-digits chart-red-digits"><span>'+(p.open[0]||"")+'</span><b></b><span>'+(p.close[0]||"")+'</span><span>'+(p.open[1]||"")+'</span><b>'+(p.jodi||"")+'</b><span>'+(p.close[1]||"")+'</span><span>'+(p.open[2]||"")+'</span><b></b><span>'+(p.close[2]||"")+'</span></div></div></td>';
 }
-function renderAllMarketCharts(){
-  const onlyDouble=$("doubleOnlyToggle").checked;
-  $("allChartsContent").innerHTML=markets.filter(m=>m.active!==false).map(m=>
-    '<section class="all-chart-market"><h3>'+cleanPublicText(m.name,50)+'</h3>'+renderChartHistory(Array.isArray(m.chartHistory)?m.chartHistory:[],onlyDouble)+'</section>'
-  ).join("");
+function renderChartHistory(records){
+ if(!records.length)return '<p class="empty-copy">No chart history has been published for this market yet.</p>';
+ const grouped=new Map();
+ records.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(record=>{
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(record.date||""))return;
+  const date=chartDateObject(record.date),monday=mondayOf(date),key=dateKey(monday),day=(date.getDay()+6)%7;
+  if(day>=6)return;
+  if(!grouped.has(key))grouped.set(key,Array(6).fill(null));
+  grouped.get(key)[day]=record;
+ });
+ if(!grouped.size)return '<p class="empty-copy">No chart history has been published for this market yet.</p>';
+ const days=["Mon","Tue","Wed","Thu","Fri","Sat"];
+ return '<div class="chart-week-scroll"><table class="result-chart"><thead><tr><th class="chart-date-heading">Date</th>'+days.map(d=>'<th>'+d+'</th>').join("")+'</tr></thead><tbody>'+
+ Array.from(grouped.entries()).map(([weekStart,cells])=>{
+  const first=chartDateObject(weekStart),last=new Date(first);last.setDate(first.getDate()+5);
+  const dateCell='<td class="chart-range-cell"><strong>'+formatChartDate(first)+'</strong><span>To</span><strong>'+formatChartDate(last)+'</strong></td>';
+  return '<tr>'+dateCell+cells.map(renderChartDay).join("")+'</tr>';
+ }).join("")+'</tbody></table></div>';
 }
-
-function openChart(){ $("chartTitle").textContent="ALL MARKET CHARTS";renderAllMarketCharts();$("chartDialog").showModal();closeMenu();}
-$("markets").addEventListener("click",e=>{const b=e.target.closest("[data-chart]");if(b)openChart();});
-$("pickerMarkets").addEventListener("click",e=>{const b=e.target.closest("[data-pick-chart]");if(!b)return;$("marketPicker").close();openChart();});
-$("doubleOnlyToggle").addEventListener("change",renderAllMarketCharts);
+function renderSelectedMarketChart(){
+ const market=markets[activeChartMarketIndex];if(!market)return;
+ $("chartTitle").textContent=cleanPublicText(market.name,50)+" CHART";
+ $("chartLatestResult").innerHTML=renderMainResult(market.result||"—");
+ $("panelChartToggle").classList.toggle("selected",chartViewMode==="panel");
+ $("jodiChartToggle").classList.toggle("selected",chartViewMode==="jodi");
+ $("panelChartToggle").setAttribute("aria-pressed",String(chartViewMode==="panel"));
+ $("jodiChartToggle").setAttribute("aria-pressed",String(chartViewMode==="jodi"));
+ $("allChartsContent").innerHTML=renderChartHistory(Array.isArray(market.chartHistory)?market.chartHistory:[]);
+}
+function openChart(index){activeChartMarketIndex=Number(index)||0;chartViewMode="panel";renderSelectedMarketChart();$("chartDialog").showModal();closeMenu();}
+$("markets").addEventListener("click",e=>{const b=e.target.closest("[data-chart]");if(b)openChart(b.dataset.chart);});
+$("pickerMarkets").addEventListener("click",e=>{const b=e.target.closest("[data-pick-chart]");if(!b)return;$("marketPicker").close();openChart(b.dataset.pickChart);});
+$("panelChartToggle").addEventListener("click",()=>{chartViewMode="panel";renderSelectedMarketChart();});
+$("jodiChartToggle").addEventListener("click",()=>{chartViewMode="jodi";renderSelectedMarketChart();});
 $("closeChart").addEventListener("click",()=>$("chartDialog").close());
 $("closePicker").addEventListener("click",()=>$("marketPicker").close());
 $("radialMenu").addEventListener("click",e=>{
@@ -225,7 +235,7 @@ async function loadPublishedLiveResult(){
 renderScheduledContent=function(){
   const now=istParts();
   const visible=markets.filter(m=>marketIsVisible(m,now));
-  $("liveRows").innerHTML=visible.length?visible.map(m=>'<div class="live-row"><strong class="live-market">'+cleanPublicText(m.name,50)+'</strong><span class="live-status">'+(m.result&&m.result!=="—"?cleanPublicText(m.result,40):"Result Loading...")+'</span><span class="live-pill"><i></i>LIVE</span></div>').join(""):'<p class="empty-copy">Market updates will appear here at their scheduled times.</p>';
+  $("liveRows").innerHTML=visible.length?visible.map(m=>'<div class="live-row"><strong class="live-market">'+cleanPublicText(m.name,50)+'</strong><span class="live-status">'+(m.result&&m.result!=="—"?renderMainResult(m.result):"Result Loading...")+'</span><span class="live-pill"><i></i>LIVE</span></div>').join(""):'<p class="empty-copy">Market updates will appear here at their scheduled times.</p>';
   const todayKey=now.year+"-"+now.month+"-"+now.day;
   const slides=markets.filter(m=>m.active!==false&&m.todaySlide&&m.todaySlideDate===todayKey);
   $("marketSlides").hidden=!slides.length;
