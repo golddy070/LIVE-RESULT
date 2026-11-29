@@ -1,18 +1,92 @@
-const markets=[{name:"KALYAN",result:"***-*"},
-{name:"MILAN DAY",result:"***-*"},
-{name:"RAJDHANI",result:"***-*"},
-{name:"MAIN BAZAAR",result:"***-*"},
-{name:"SHRIDEVI",result:"***-*"},
-{name:"PADMAVATI",result:"***-*"}];
+const markets=[
+  {name:"KALYAN",result:"—"},
+  {name:"MILAN DAY",result:"—"},
+  {name:"RAJDHANI",result:"—"},
+  {name:"MAIN BAZAAR",result:"—"},
+  {name:"SHRIDEVI",result:"—"},
+  {name:"PADMAVATI",result:"—"}
+];
 const translations={
- en:{title:"Today's Results",notice:"Demo display — results are sample placeholders until connected to verified data.",fun:"Fun Zone",description:"A random number game for entertainment only. Not connected to market results.",generate:"Generate",chart:"Chart"},
- hi:{title:"आज के परिणाम",notice:"डेमो प्रदर्शन — सत्यापित डेटा जुड़ने तक परिणाम केवल नमूना हैं।",fun:"मनोरंजन क्षेत्र",description:"केवल मनोरंजन के लिए यादृच्छिक संख्या खेल। बाजार परिणामों से जुड़ा नहीं है।",generate:"बनाएं",chart:"चार्ट"},
- mr:{title:"आजचे निकाल",notice:"डेमो प्रदर्शन — सत्यापित डेटा जोडले जाईपर्यंत निकाल नमुना आहेत.",fun:"मनोरंजन विभाग",description:"फक्त मनोरंजनासाठी यादृच्छिक क्रमांकाचा खेळ. बाजार निकालांशी जोडलेला नाही.",generate:"तयार करा",chart:"चार्ट"}
+ en:{live:"LIVE UPDATE",results:"ALL MARKET RESULTS",fun:"FUN ZONE",funDesc:"Spin the wheels for entertainment only. These games are not connected to market results.",single:"SINGLE DIGIT ROULETTE",double:"DOUBLE DIGIT ROULETTE",tap:"Tap the wheel to spin",chart:"CHART",cartoon:"CARTOON",blogs:"BLOGS / COMMUNITY",contact:"CONTACT"},
+ hi:{live:"लाइव अपडेट",results:"सभी बाजार के परिणाम",fun:"मनोरंजन क्षेत्र",funDesc:"केवल मनोरंजन के लिए पहिया घुमाएं। ये खेल बाजार के परिणामों से जुड़े नहीं हैं।",single:"एक अंक रूलेट",double:"दो अंक रूलेट",tap:"घुमाने के लिए पहिये को छुएं",chart:"चार्ट",cartoon:"कार्टून",blogs:"ब्लॉग / समुदाय",contact:"संपर्क"},
+ mr:{live:"लाईव्ह अपडेट",results:"सर्व बाजार निकाल",fun:"मनोरंजन विभाग",funDesc:"फक्त मनोरंजनासाठी चाक फिरवा. हे खेळ बाजार निकालांशी जोडलेले नाहीत.",single:"एक अंकी रूलेट",double:"दोन अंकी रूलेट",tap:"फिरवण्यासाठी चाकाला स्पर्श करा",chart:"चार्ट",cartoon:"कार्टून",blogs:"ब्लॉग / समुदाय",contact:"संपर्क"}
 };
 const $=id=>document.getElementById(id);
-function renderMarkets(){ $("markets").innerHTML=markets.map((m,i)=>`<article class="market"><div><h2>${m.name}</h2><div class="result">${m.result}</div></div><button type="button" data-chart="${i}">CHART</button></article>`).join("");}
-function setLanguage(lang){const t=translations[lang]||translations.en;$("pageTitle").textContent=t.title;$("notice").textContent=t.notice;$("funTitle").textContent=t.fun;$("funDescription").textContent=t.description;$("spinButton").textContent=t.generate;$("chartTitle").textContent=t.chart;document.querySelectorAll("[data-chart]").forEach(b=>b.textContent=t.chart.toUpperCase());}
-renderMarkets();$("language").addEventListener("change",e=>setLanguage(e.target.value));
-$("markets").addEventListener("click",e=>{const b=e.target.closest("[data-chart]");if(!b)return;$("chartTitle").textContent=markets[Number(b.dataset.chart)].name+" — CHART";$("chartDialog").showModal();});
+let toastTimer;
+function toast(message){const node=$("toast");node.textContent=message;node.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.remove("show"),2300);}
+function renderMarkets(){
+  $("liveRows").innerHTML=markets.map(m=>`<div class="live-row"><strong class="live-market">${m.name}</strong><span class="live-status">Result Loading...</span></div>`).join("");
+  $("markets").innerHTML=markets.map((m,i)=>`<article class="market"><div class="market-head"><h3>${m.name}</h3><button class="chart-button" type="button" data-chart="${i}">CHART</button></div><div class="result-number">${m.result}</div></article>`).join("");
+  $("pickerMarkets").innerHTML=markets.map((m,i)=>`<button type="button" data-pick-chart="${i}">${m.name}</button>`).join("");
+}
+function setLanguage(lang){
+  const t=translations[lang]||translations.en;
+  $("liveHeading").textContent=t.live;$("resultsHeading").textContent=t.results;$("funHeading").textContent=t.fun;
+  $("funDescription").textContent=t.funDesc;$("singleHeading").textContent=t.single;$("doubleHeading").textContent=t.double;
+  $("singleHint").textContent=t.tap+" · 0–9";$("doubleHint").textContent=t.tap+" · 00–99";
+  $("cartoonHeading").textContent=t.cartoon;$("blogHeading").textContent=t.blogs;$("contactHeading").textContent=t.contact;
+  document.querySelectorAll(".chart-button").forEach(b=>b.textContent=t.chart);
+}
+function drawWheel(canvas,count){
+  const ctx=canvas.getContext("2d"),size=canvas.width,c=size/2,r=size*.475;
+  ctx.clearRect(0,0,size,size);
+  const colors=["#e84b4b","#f2a52b","#2875d6","#7b4bc4","#159b91","#e65a9a"];
+  for(let i=0;i<count;i++){
+    const start=-Math.PI/2+i*2*Math.PI/count,end=start+2*Math.PI/count;
+    ctx.beginPath();ctx.moveTo(c,c);ctx.arc(c,c,r,start,end);ctx.closePath();
+    ctx.fillStyle=colors[i%colors.length];ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=count>20?1.5:4;ctx.stroke();
+    const mid=(start+end)/2,tx=c+Math.cos(mid)*r*.79,ty=c+Math.sin(mid)*r*.79;
+    ctx.save();ctx.translate(tx,ty);ctx.rotate(mid+Math.PI/2);ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.font=count>20?"bold 15px Arial":"bold 29px Arial";ctx.fillText(count===10?String(i):String(i).padStart(2,"0"),0,0);ctx.restore();
+  }
+  ctx.beginPath();ctx.arc(c,c,size*.095,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();ctx.strokeStyle="#d6d9e1";ctx.lineWidth=5;ctx.stroke();
+  ctx.fillStyle="#252b3b";ctx.font="bold 25px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("SPIN",c,c);
+}
+function setupWheel(canvasId,popupId,winnerId,count){
+  const canvas=$(canvasId),popup=$(popupId),winner=$(winnerId);drawWheel(canvas,count);
+  let spinning=false,rotation=0;
+  const spin=()=>{
+    if(spinning)return;
+    popup.hidden=true;spinning=true;
+    const value=Math.floor(Math.random()*count),targetIndex=count===10?value:value;
+    const slice=360/count,centerAngle=targetIndex*slice+slice/2;
+    const current=((rotation%360)+360)%360;
+    const desired=(360-centerAngle+360)%360;
+    const extra=360*(5+Math.floor(Math.random()*3));
+    const delta=extra+(desired-current+360)%360;
+    rotation+=delta;
+    canvas.style.transition="transform 4.6s cubic-bezier(.12,.72,.12,1)";
+    canvas.style.transform=`rotate(${rotation}deg)`;
+    setTimeout(()=>{spinning=false;winner.textContent=count===100?String(value).padStart(2,"0"):String(value);popup.hidden=false;},4700);
+  };
+  canvas.addEventListener("click",spin);
+  canvas.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();spin();}});
+}
+renderMarkets();
+$("language").addEventListener("change",e=>setLanguage(e.target.value));
+$("themeToggle").addEventListener("click",()=>{
+  const dark=document.body.classList.toggle("dark");$("themeIcon").textContent=dark?"🌙":"☀️";
+  $("themeToggle").setAttribute("aria-label",dark?"Switch to bright theme":"Switch to dark theme");
+  localStorage.setItem("lr-theme",dark?"dark":"light");
+});
+if(localStorage.getItem("lr-theme")==="dark"){document.body.classList.add("dark");$("themeIcon").textContent="🌙";$("themeToggle").setAttribute("aria-label","Switch to bright theme");}
+$("menuToggle").addEventListener("click",()=>{
+  const open=$("menuToggle").getAttribute("aria-expanded")==="true";
+  $("menuToggle").classList.toggle("open",!open);$("menuToggle").setAttribute("aria-expanded",String(!open));
+  $("menuToggle").setAttribute("aria-label",open?"Open navigation":"Close navigation");$("radialMenu").hidden=open;
+});
+function closeMenu(){$("menuToggle").classList.remove("open");$("menuToggle").setAttribute("aria-expanded","false");$("menuToggle").setAttribute("aria-label","Open navigation");$("radialMenu").hidden=true;}
+function openChart(index){const market=markets[index];$("chartTitle").textContent=market.name;$("chartDialog").showModal();closeMenu();}
+$("markets").addEventListener("click",e=>{const b=e.target.closest("[data-chart]");if(b)openChart(Number(b.dataset.chart));});
+$("pickerMarkets").addEventListener("click",e=>{const b=e.target.closest("[data-pick-chart]");if(!b)return;$("marketPicker").close();openChart(Number(b.dataset.pickChart));});
 $("closeChart").addEventListener("click",()=>$("chartDialog").close());
-$("spinButton").addEventListener("click",()=>$("randomNumber").textContent=String(Math.floor(Math.random()*1000)).padStart(3,"0"));
+$("closePicker").addEventListener("click",()=>$("marketPicker").close());
+$("radialMenu").addEventListener("click",e=>{
+  const b=e.target.closest("[data-action]");if(!b)return;closeMenu();
+  if(b.dataset.action==="charts")$("marketPicker").showModal();
+  else toast("This link will be connected by the admin.");
+});
+document.querySelectorAll("[data-placeholder-link]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();toast("Contact details and links will be added by the admin.");}));
+setupWheel("singleWheel","singlePopup","singleWinner",10);
+setupWheel("doubleWheel","doublePopup","doubleWinner",100);
+setLanguage("en");
