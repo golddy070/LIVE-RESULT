@@ -140,7 +140,7 @@ const LIVE_RESULT_SUPABASE_KEY="sb_publishable_G4erXVdOECXxkCI6JpJvyQ_WSAq7aTX";
 function cleanPublicText(value,max=160){return String(value??"").replace(/[<>]/g,"").slice(0,max);}
 async function loadPublishedLiveResult(){
   try{
-    const response=await fetch(LIVE_RESULT_SUPABASE_URL+"/rest/v1/live_result_data?id=eq.1&select=data",{headers:{apikey:LIVE_RESULT_SUPABASE_KEY,Authorization:"Bearer "+LIVE_RESULT_SUPABASE_KEY}});
+    const response=await fetch(LIVE_RESULT_SUPABASE_URL+"/rest/v1/live_result_data?id=eq.1&select=data",{headers:{apikey:LIVE_RESULT_SUPABASE_KEY}});
     if(!response.ok)throw new Error("Result service unavailable");
     const rows=await response.json();
     if(!rows.length||!rows[0].data)return;
