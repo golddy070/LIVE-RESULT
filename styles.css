@@ -136,3 +136,11 @@ body.dark .market-slide .slide-lead{color:#e1eaff}
 .chart-digits b{font-size:11px;color:var(--blue);font-weight:1000}
 .chart-raw{display:block;font-size:10px;overflow-wrap:anywhere;font-weight:800}
 .chart-empty{background:transparent}
+
+/* Combined all-market chart page and double-digit-only view */
+.chart-dialog{width:min(980px,calc(100% - 18px));max-height:90vh;overflow:auto}
+.double-only-control{display:flex;align-items:center;gap:9px;margin:16px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:13px;font-weight:900;color:var(--blue)}
+.double-only-control input{width:20px;height:20px;accent-color:var(--blue)}
+.all-charts-content{display:block}.all-chart-market{padding:12px 0 18px;border-bottom:1px solid var(--line)}.all-chart-market:last-child{border-bottom:0}.all-chart-market h3{margin:0 0 8px;font-size:16px;font-weight:950;color:var(--text)}
+.result-chart{min-width:0;border-spacing:2px}.result-chart th{font-size:10px;padding:6px 1px}.chart-day{min-height:78px;padding:3px 1px}.chart-day>small{font-size:8px;margin-bottom:4px}.chart-digits{grid-template-rows:repeat(3,14px);font-size:9px;font-weight:800}.chart-digits b{font-size:15px;font-weight:1000;line-height:1.1}.chart-double-only{min-height:48px;display:grid;place-items:center;font-size:18px;font-weight:1000;color:var(--blue)}.chart-week-range td{padding:7px 3px 3px;text-align:left;font-size:10px;font-weight:900;color:var(--muted);background:transparent}
+@media(max-width:420px){.result-chart{border-spacing:1px}.result-chart th{font-size:9px}.chart-day{min-height:70px}.chart-digits{grid-template-rows:repeat(3,13px);font-size:8px}.chart-digits b{font-size:13px}.chart-double-only{font-size:16px}}
