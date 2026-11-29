@@ -104,7 +104,7 @@ function setupWheel(canvasId,popupId,winnerId,count){
   canvas.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();spin();}});
 }
 renderMarkets();
-setInterval(renderScheduledContent,15000);
+setInterval(()=>renderScheduledContent(),15000);
 $("language").addEventListener("change",e=>setLanguage(e.target.value));
 $("themeToggle").addEventListener("click",()=>{
   const dark=document.body.classList.toggle("dark");$("themeIcon").textContent=dark?"🌙":"☀️";
