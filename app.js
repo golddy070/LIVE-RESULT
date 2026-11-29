@@ -21,7 +21,7 @@ function renderScheduledContent(){
   const now=istParts();
   const due=markets.filter(m=>marketIsDue(m,now));
   $("liveRows").innerHTML=due.length?due.map(m=>`<div class="live-row"><strong class="live-market">${m.name}</strong><span class="live-status">Result Loading...</span><span class="live-pill"><i></i>LIVE</span></div>`).join(""):'<p class="empty-copy">Market updates will appear here at their scheduled times.</p>';
-  $("marketSlides").hidden=true;
+  $("marketSlides").hidden=false;
   const todayKey=`${now.year}-${now.month}-${now.day}`;
   const slides=due.filter(m=>m.todaySlide&&m.todaySlideDate===todayKey&&typeof m.todaySlide==="object");
   if(slides.length){
@@ -31,7 +31,7 @@ function renderScheduledContent(){
       const lines=[s.line1,s.line2,s.line3].filter(Boolean).map(v=>String(v).replace(/[<>]/g,"")).join("\\n");
       return `<article class="market-slide"><h3>${String(s.title||m.name).replace(/[<>]/g,"")}</h3>${s.lead?`<p class="slide-lead">${String(s.lead).replace(/[<>]/g,"")}</p>`:""}<p class="slide-lines">${lines}</p><p class="slide-foot">Today's market information</p></article>`;
     }).join("");
-  }else{$("slidesTrack").innerHTML="";}
+  }else{$("slidesTrack").innerHTML='<p class="empty-copy">No market slides are scheduled yet. Today's slides will appear here at each market's update time.</p>';}
 }
 const translations={
  en:{live:"LIVE UPDATE",results:"ALL MARKET RESULTS",fun:"FUN ZONE",funDesc:"Spin the wheels for entertainment only. These games are not connected to market results.",single:"SINGLE DIGIT ROULETTE",double:"DOUBLE DIGIT ROULETTE",tap:"Tap the wheel to spin",chart:"CHART",cartoon:"CARTOON",blogs:"BLOGS / COMMUNITY",contact:"CONTACT"},
