@@ -1,12 +1,20 @@
 // Market schedules and today's slide content will be supplied by the admin dashboard.
 // Keep updateTime empty until an admin sets the market's daily IST schedule.
 const markets=[
-  {name:"KALYAN",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
+  {name:"SRIDEVI",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
+  {name:"PADMAVATI",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
+  {name:"TIME BAZAR",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
+  {name:"SOLAPUR DAY",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
   {name:"MILAN DAY",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
-  {name:"RAJDHANI",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
-  {name:"MAIN BAZAAR",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
-  {name:"SHRIDEVI",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
-  {name:"PADMAVATI",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null}
+  {name:"RAJDHANI DAY",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
+  {name:"KALYAN",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
+  {name:"SRIDEVI NIGHT",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
+  {name:"PADMAVTI NIGHT",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
+  {name:"SOLAPUR NIGHT",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
+  {name:"MILAN NIGHT",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
+  {name:"KALYAN NIGHT",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
+  {name:"RAJDHANI NIGHT",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
+  {name:"MAIN BAZAR",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null}
 ];
 const IST_ZONE="Asia/Kolkata";
 function istParts(){
