@@ -1,11 +1,132 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>LIVE RESULT — Admin</title><link rel="stylesheet" href="styles.css"><style>
-.admin-wrap{max-width:900px;margin:24px auto;padding:18px}.admin-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}.admin-card h2{margin:0 0 14px}.admin-form{display:grid;gap:12px}.admin-form label{display:grid;gap:6px;font-size:13px;font-weight:700}.admin-form input,.admin-form textarea,.admin-form select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--page);color:var(--text)}.admin-btn{border:0;border-radius:9px;padding:11px 16px;background:linear-gradient(110deg,#2865dc,#8050dc);color:#fff;font-weight:800}.admin-btn.secondary{background:var(--surface-soft);color:var(--text);border:1px solid var(--line)}.market-edit{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr auto;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}.market-edit label{font-size:11px}.market-edit input{min-width:0;padding:9px}.admin-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.admin-note{color:var(--muted);font-size:13px;line-height:1.5}.admin-status{font-weight:700;color:var(--blue)}[hidden]{display:none!important}@media(max-width:620px){.market-edit{grid-template-columns:1fr 1fr}.market-edit .market-name{grid-column:1/-1}.market-edit .active-field{grid-column:1/-1}}
-</style></head><body><main class="admin-wrap"><div class="admin-top"><a class="brand" href="index.html">LIVE RESULT</a><a href="index.html">← Visitor website</a></div>
-<section id="loginCard" class="admin-card"><h1>Admin Login</h1><p class="admin-note">Sign in with your authorized admin email. Only the configured admin account can save changes.</p><form id="loginForm" class="admin-form"><label>Email<input id="email" type="email" autocomplete="username" required value="golddy070@gmail.com"></label><label>Password<input id="password" type="password" autocomplete="current-password" required></label><button class="admin-btn" type="submit">Sign in</button><p id="loginMessage" class="admin-note" role="status"></p></form></section>
-<section id="dashboard" hidden><div class="admin-card admin-top"><div><h1>Admin Dashboard</h1><p id="signedInAs" class="admin-note"></p><p id="saveStatus" class="admin-status" role="status"></p></div><button id="logout" class="admin-btn secondary" type="button">Sign out</button></div>
-<section class="admin-card"><h2>Market Results & Timings</h2><p class="admin-note">Enter the latest result and set each market's own daily opening and closing time (India time). Switch a market off to hide it from scheduled updates.</p><div id="marketEditor"></div></section>
-<section class="admin-card"><h2>Announcement</h2><form id="announcementForm" class="admin-form"><label><span><input id="announcementActive" type="checkbox" style="width:auto"> Show announcement on homepage</span></label><label>Heading<input id="announcementTitle" maxlength="100"></label><label>Message<textarea id="announcementMessage" rows="3" maxlength="1000"></textarea></label></form></section>
-<section class="admin-card"><h2>Today's Market Slides</h2><p class="admin-note">Choose a market and add today's slide. It will be shown on the homepage for the current India date.</p><form id="slideForm" class="admin-form"><label>Market<select id="slideMarket"></select></label><label>Slide heading<input id="slideTitle" maxlength="100"></label><label>Lead text<input id="slideLead" maxlength="180"></label><label>Line 1<input id="slideLine1" maxlength="180"></label><label>Line 2<input id="slideLine2" maxlength="180"></label><label>Line 3<input id="slideLine3" maxlength="180"></label><button class="admin-btn" type="submit">Save today's slide</button></form></section>
-<section class="admin-card"><h2>Publish changes</h2><p class="admin-note">Save publishes the current market results, schedules, announcement and slides to Supabase. Visitors can read the published data without logging in.</p><button id="saveAll" class="admin-btn" type="button">Save & Publish</button></section></section></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="admin.js"></script></body></html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>LIVE RESULT — Admin</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+:root{--adm-bg:#f3f6fb;--adm-card:#fff;--adm-border:#dce3ee;--adm-ink:#17243a;--adm-muted:#68778d;--adm-blue:#245edb}
+body{background:var(--adm-bg);color:var(--adm-ink)}
+.admin-wrap{width:min(1180px,100%);margin:0 auto;padding:22px 18px 48px}
+.admin-topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 4px 22px}
+.admin-brand{font-size:20px;font-weight:900;letter-spacing:.4px;color:var(--adm-ink);text-decoration:none}
+.admin-toplinks{display:flex;align-items:center;gap:16px;font-size:14px;font-weight:700}
+.admin-toplinks a{color:var(--adm-blue);text-decoration:none}
+.admin-card{background:var(--adm-card);border:1px solid var(--adm-border);border-radius:16px;padding:22px;margin:0 0 18px;box-shadow:0 5px 20px rgba(24,42,72,.055)}
+.admin-card h1,.admin-card h2{margin:0;color:var(--adm-ink)}
+.admin-card h1{font-size:25px}.admin-card h2{font-size:19px}
+.admin-note{color:var(--adm-muted);font-size:13px;line-height:1.55;margin:8px 0 16px}
+.admin-form{display:grid;gap:15px;max-width:760px}
+.admin-form label{display:grid;gap:7px;font-size:13px;font-weight:750;color:#34445d}
+.admin-form input:not([type=checkbox]),.admin-form textarea,.admin-form select,.market-edit input{width:100%;min-width:0;box-sizing:border-box;padding:11px 12px;border:1px solid #cbd5e3;border-radius:9px;background:#fff;color:#17243a;font:inherit;font-weight:500;outline:none}
+.admin-form input:focus,.admin-form textarea:focus,.admin-form select:focus,.market-edit input:focus{border-color:#5485ed;box-shadow:0 0 0 3px rgba(56,112,226,.12)}
+.admin-form input[type=checkbox],.market-edit input[type=checkbox]{width:18px;height:18px;accent-color:var(--adm-blue);vertical-align:middle}
+.admin-check{display:flex!important;align-items:center;gap:10px!important}
+.admin-btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 18px;border:1px solid transparent;border-radius:10px;background:linear-gradient(110deg,#245edb,#7148c8);color:white;font-size:14px;font-weight:800;cursor:pointer}
+.admin-btn.secondary{background:#fff;color:#33445d;border-color:#cbd5e3}
+.admin-btn:active{transform:translateY(1px)}
+.admin-login{max-width:520px;margin:6vh auto}
+.admin-login .admin-form{max-width:none}
+.admin-heading-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.admin-status{min-height:20px;color:#245edb;font-size:13px;font-weight:750;margin:8px 0 0}
+.admin-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.admin-nav button{min-height:54px;padding:10px 12px;border:1px solid var(--adm-border);border-radius:12px;background:#fff;color:#40516a;font-size:13px;font-weight:800;cursor:pointer}
+.admin-nav button[aria-selected=true]{background:#eaf0ff;border-color:#7899ed;color:#194dbb;box-shadow:inset 0 0 0 1px #7899ed}
+.admin-panel[hidden]{display:none!important}
+.market-list{display:grid;gap:0;border:1px solid var(--adm-border);border-radius:12px;overflow:hidden}
+.market-edit{display:grid;grid-template-columns:minmax(150px,1.5fr) minmax(105px,.8fr) minmax(105px,.8fr) minmax(130px,1fr) 90px;gap:12px;align-items:end;padding:13px;background:#fff;border-bottom:1px solid var(--adm-border)}
+.market-edit:last-child{border-bottom:0}
+.market-edit label{display:grid;gap:6px;color:#52627a;font-size:11px;font-weight:800}
+.market-edit .market-name{color:#24344c;font-size:12px}
+.market-edit input{height:40px;padding:8px 9px;font-size:13px}
+.market-edit .active-field{align-self:center}
+.admin-footer-save{position:sticky;bottom:12px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border:1px solid #cbd7ed;border-radius:14px;background:rgba(255,255,255,.96);box-shadow:0 8px 30px rgba(22,40,70,.14);backdrop-filter:blur(8px)}
+.admin-footer-save p{margin:0;color:var(--adm-muted);font-size:12px;line-height:1.4}
+.admin-footer-save .admin-btn{min-width:160px}
+@media(max-width:760px){.admin-wrap{padding:12px 12px 34px}.admin-card{padding:17px;border-radius:13px}.admin-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.market-edit{grid-template-columns:1fr 1fr;gap:10px}.market-edit .market-name{grid-column:1/-1}.market-edit .active-field{grid-column:1/-1}.admin-footer-save{align-items:stretch;flex-direction:column}.admin-footer-save .admin-btn{width:100%}}
+@media(max-width:380px){.admin-nav button{font-size:12px;padding:8px}.admin-toplinks{font-size:12px;gap:9px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="admin-wrap">
+  <header class="admin-topbar">
+    <a class="admin-brand" href="index.html">LIVE RESULT <span style="color:#245edb">/ ADMIN</span></a>
+    <nav class="admin-toplinks"><a href="index.html">View website ↗</a></nav>
+  </header>
+  <section id="loginCard" class="admin-card admin-login">
+    <h1>Admin Login</h1>
+    <p class="admin-note">Sign in with your authorized administrator account to manage the website.</p>
+    <form id="loginForm" class="admin-form">
+      <label>Email address<input id="email" type="email" autocomplete="username" required value="golddy070@gmail.com"></label>
+      <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+      <button class="admin-btn" type="submit">Sign in to dashboard</button>
+      <p id="loginMessage" class="admin-note" role="status"></p>
+    </form>
+  </section>
+  <section id="dashboard" hidden>
+    <section class="admin-card">
+      <div class="admin-heading-row">
+        <div><h1>Admin Dashboard</h1><p id="signedInAs" class="admin-note"></p><p id="saveStatus" class="admin-status" role="status">Loading your settings…</p></div>
+        <button id="logout" class="admin-btn secondary" type="button">Sign out</button>
+      </div>
+    </section>
+    <nav class="admin-nav" aria-label="Admin sections">
+      <button type="button" data-panel="marketsPanel" aria-selected="true">① Market Results & Timings</button>
+      <button type="button" data-panel="announcementPanel" aria-selected="false">② Announcement</button>
+      <button type="button" data-panel="slidesPanel" aria-selected="false">③ Market Slides</button>
+      <button type="button" data-panel="publishPanel" aria-selected="false">④ Publish & Help</button>
+    </nav>
+    <section id="marketsPanel" class="admin-panel admin-card">
+      <h2>Market Results & Timings</h2>
+      <p class="admin-note">Update each market's result and its daily opening and closing time in Indian Standard Time (IST). Turn off Active to hide a market from scheduled updates.</p>
+      <div id="marketEditor" class="market-list"></div>
+    </section>
+    <section id="announcementPanel" class="admin-panel admin-card" hidden>
+      <h2>Homepage Announcement</h2>
+      <p class="admin-note">The announcement appears above Live Update on the visitor homepage only while the display option is enabled and a message is entered.</p>
+      <form id="announcementForm" class="admin-form">
+        <label class="admin-check"><input id="announcementActive" type="checkbox"> Show announcement on homepage</label>
+        <label>Announcement heading<input id="announcementTitle" maxlength="100" placeholder="e.g. Important Notice"></label>
+        <label>Announcement message<textarea id="announcementMessage" rows="5" maxlength="1000" placeholder="Write the message visitors should see…"></textarea></label>
+      </form>
+    </section>
+    <section id="slidesPanel" class="admin-panel admin-card" hidden>
+      <h2>Today's Market Slides</h2>
+      <p class="admin-note">Create or replace a slide for one market. The slide is dated automatically using India time and is shown for today's date.</p>
+      <form id="slideForm" class="admin-form">
+        <label>Choose market<select id="slideMarket"></select></label>
+        <label>Slide heading<input id="slideTitle" maxlength="100" placeholder="Market name or heading"></label>
+        <label>Lead text<input id="slideLead" maxlength="180" placeholder="Optional short introduction"></label>
+        <label>Line 1<input id="slideLine1" maxlength="180"></label>
+        <label>Line 2<input id="slideLine2" maxlength="180"></label>
+        <label>Line 3<input id="slideLine3" maxlength="180"></label>
+        <button class="admin-btn" type="submit">Add / Update this slide</button>
+      </form>
+    </section>
+    <section id="publishPanel" class="admin-panel admin-card" hidden>
+      <h2>Publish & Help</h2>
+      <p class="admin-note">Your changes are staged in this dashboard until you press the Save & Publish button. Publishing sends the current markets, timings, announcement and today's slides to Supabase for the visitor website.</p>
+      <p class="admin-note"><strong>Simple workflow:</strong><br>1. Choose a section above.<br>2. Make your changes.<br>3. Press Save & Publish below.<br>4. Open the visitor website and refresh to check the result.</p>
+    </section>
+    <div class="admin-footer-save">
+      <p>Remember to publish after making changes.<br>Visitors can view published results without signing in.</p>
+      <button id="saveAll" class="admin-btn" type="button">Save & Publish Changes</button>
+    </div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="admin.js"></script>
+<script>
+document.querySelectorAll(".admin-nav [data-panel]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    document.querySelectorAll(".admin-nav [data-panel]").forEach(item=>item.setAttribute("aria-selected",String(item===button)));
+    document.querySelectorAll(".admin-panel").forEach(panel=>panel.hidden=panel.id!==button.dataset.panel);
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+});
+</script>
+</body>
+</html>
