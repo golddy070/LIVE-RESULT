@@ -119,7 +119,40 @@ $("menuToggle").addEventListener("click",()=>{
   $("menuToggle").setAttribute("aria-label",open?"Open navigation":"Close navigation");$("radialMenu").hidden=open;
 });
 function closeMenu(){$("menuToggle").classList.remove("open");$("menuToggle").setAttribute("aria-expanded","false");$("menuToggle").setAttribute("aria-label","Open navigation");$("radialMenu").hidden=true;}
-function openChart(index){const market=markets[index];$("chartTitle").textContent=market.name;const records=Array.isArray(market.chartHistory)?market.chartHistory.slice().sort((a,b)=>b.date.localeCompare(a.date)):[];$("chartNotice").innerHTML=records.length?records.map(r=>'<div class="public-chart-record"><strong>'+cleanPublicText(r.date,10)+'</strong><span>'+cleanPublicText(r.value,300)+'</span>'+(r.notes?'<small>'+cleanPublicText(r.notes,500)+'</small>':'')+'</div>').join(""):'No chart history has been published for this market yet.';$("chartDialog").showModal();closeMenu();}
+function chartParts(value){
+  const parts=String(value||"").trim().split("-").map(x=>x.trim());
+  const open=/^\\d{3}$/.test(parts[0]||"")?parts[0]:"";
+  const jodi=/^\\d{1,2}$/.test(parts[1]||"")?parts[1]:"";
+  const close=/^\\d{3}$/.test(parts[2]||"")?parts[2]:"";
+  return {open,jodi,close};
+}
+function renderChartHistory(records){
+  if(!records.length)return "No chart history has been published for this market yet.";
+  const sorted=records.slice().sort((a,b)=>a.date.localeCompare(b.date));
+  const days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  const grouped=new Map();
+  sorted.forEach(r=>{
+    const d=new Date(r.date+"T12:00:00+05:30");
+    if(Number.isNaN(d.getTime()))return;
+    const mondayOffset=(d.getDay()+6)%7;
+    const monday=new Date(d);monday.setDate(d.getDate()-mondayOffset);
+    const key=monday.toISOString().slice(0,10);
+    if(!grouped.has(key))grouped.set(key,[]);
+    grouped.get(key).push(r);
+  });
+  return '<div class="chart-week-scroll"><table class="result-chart"><thead><tr>'+days.slice(1).concat(days[0]).map(d=>'<th>'+d+'</th>').join("")+'</tr></thead><tbody>'+
+    Array.from(grouped.values()).map(week=>{
+      const cells=Array(7).fill(null);
+      week.forEach(r=>{const d=new Date(r.date+"T12:00:00+05:30");const col=(d.getDay()+6)%7;cells[col]=r;});
+      return '<tr>'+cells.map(r=>{
+        if(!r)return '<td class="chart-empty"></td>';
+        const p=chartParts(r.value);
+        if(!p.open&&!p.jodi&&!p.close)return '<td><div class="chart-day"><small>'+cleanPublicText(r.date.slice(5),5)+'</small><span class="chart-raw">'+cleanPublicText(r.value,35)+'</span></div></td>';
+        return '<td><div class="chart-day"><small>'+cleanPublicText(r.date.slice(5),5)+'</small><div class="chart-digits"><span>'+((p.open[0]||"") )+'</span><b></b><span>'+(p.close[0]||"")+'</span><span>'+(p.open[1]||"")+'</span><b>'+p.jodi+'</b><span>'+(p.close[1]||"")+'</span><span>'+(p.open[2]||"")+'</span><b></b><span>'+(p.close[2]||"")+'</span></div></div></td>';
+      }).join("")+'</tr>';
+    }).join("")+'</tbody></table></div>';
+}
+function openChart(index){const market=markets[index];$("chartTitle").textContent=market.name;const records=Array.isArray(market.chartHistory)?market.chartHistory:[];$("chartNotice").innerHTML=renderChartHistory(records);$("chartDialog").showModal();closeMenu();}
 $("markets").addEventListener("click",e=>{const b=e.target.closest("[data-chart]");if(b)openChart(Number(b.dataset.chart));});
 $("pickerMarkets").addEventListener("click",e=>{const b=e.target.closest("[data-pick-chart]");if(!b)return;$("marketPicker").close();openChart(Number(b.dataset.pickChart));});
 $("closeChart").addEventListener("click",()=>$("chartDialog").close());
@@ -160,8 +193,14 @@ async function loadPublishedLiveResult(){
     }
     markets.forEach(m=>{m.todaySlide=null;m.todaySlideDate=null;});
     const today=istParts(),todayKey=today.year+"-"+today.month+"-"+today.day;
-    (published.slides||[]).filter(s=>s&&s.date===todayKey).forEach(s=>{
-      const market=markets.find(m=>(s.marketId&&m.id===s.marketId)||m.name===s.marketName);
+    const normalizeDate=value=>{
+      const raw=String(value||"").trim();
+      if(/^\\d{4}-\\d{2}-\\d{2}$/.test(raw))return raw;
+      const match=raw.match(/^(\\d{1,2})[\\/.-](\\d{1,2})[\\/.-](\\d{4})$/);
+      return match?match[3]+"-"+match[2].padStart(2,"0")+"-"+match[1].padStart(2,"0"):"";
+    };
+    (published.slides||[]).filter(s=>s&&normalizeDate(s.date)===todayKey).forEach(s=>{
+      const market=markets.find(m=>(s.marketId&&m.id===s.marketId)||m.name.toLowerCase()===String(s.marketName||"").toLowerCase());
       if(market){market.todaySlideDate=todayKey;market.todaySlide={title:cleanPublicText(s.title,100),lead:cleanPublicText(s.lead,180),line1:cleanPublicText(s.line1,180),line2:cleanPublicText(s.line2,180),line3:cleanPublicText(s.line3,180)};}
     });
     const announcement=published.announcement||{};
