@@ -155,12 +155,13 @@ function renderChartHistory(records){
   grouped.get(key)[day]=record;
  });
  if(!grouped.size)return '<p class="empty-copy">No chart history has been published for this market yet.</p>';
- const days=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+ const market=markets[activeChartMarketIndex],dayCount=market&&Number(market.daysPerWeek)===6?6:7;
+ const days=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].slice(0,dayCount);
  return '<div class="chart-week-scroll"><table class="result-chart"><thead><tr><th class="chart-date-heading">Date</th>'+days.map(d=>'<th>'+d+'</th>').join("")+'</tr></thead><tbody>'+
  Array.from(grouped.entries()).map(([weekStart,cells])=>{
-  const first=chartDateObject(weekStart),last=new Date(first);last.setDate(first.getDate()+6);
+  const first=chartDateObject(weekStart),last=new Date(first);last.setDate(first.getDate()+dayCount-1);
   const dateCell='<td class="chart-range-cell"><strong>'+formatChartDate(first)+'</strong><span>To</span><strong>'+formatChartDate(last)+'</strong></td>';
-  return '<tr>'+dateCell+cells.map(renderChartDay).join("")+'</tr>';
+  return '<tr>'+dateCell+cells.slice(0,dayCount).map(renderChartDay).join("")+'</tr>';
  }).join("")+'</tbody></table></div>';
 }
 function renderSelectedMarketChart(){
@@ -209,7 +210,7 @@ async function loadPublishedLiveResult(){
         openTime:/^([01]\d|2[0-3]):[0-5]\d$/.test(saved.openTime||"")?saved.openTime:"00:00",
         closeTime:/^([01]\d|2[0-3]):[0-5]\d$/.test(saved.closeTime||"")?saved.closeTime:"23:59",
         result:cleanPublicText(saved.result,40)||"—",
-        active:saved.active!==false,
+        active:saved.active!==false,\n        daysPerWeek:Number(saved.daysPerWeek)===6?6:7,
         chartHistory:Array.isArray(saved.chartHistory)?saved.chartHistory.map(r=>({date:cleanPublicText(r.date,10),value:cleanPublicText(r.value,300),notes:cleanPublicText(r.notes,500)})):[]
       }));
       markets.splice(0,markets.length,...savedMarkets);
