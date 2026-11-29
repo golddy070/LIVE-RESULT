@@ -176,3 +176,9 @@ body.dark .market-slide .slide-lead{color:#e1eaff}
 .chart-digits{grid-template-columns:1fr 1.55fr 1fr}
 .chart-digits b{font-size:20px;font-weight:1000;line-height:1.05}
 @media(max-width:480px){.result-chart{min-width:700px}.chart-digits b{font-size:19px}}
+
+/* JODI colour rule: neutral by default; red only for approved values. */
+.chart-day .chart-jodi-only{color:var(--blue)!important}
+.chart-day .chart-jodi-only.result-red{color:#e00016!important}
+.chart-digits b{font-size:22px!important;font-weight:1000!important;line-height:1!important}
+@media(max-width:480px){.chart-digits b{font-size:21px!important}}
