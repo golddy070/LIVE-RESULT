@@ -1,12 +1,12 @@
 // Market schedules and today's slide content will be supplied by the admin dashboard.
 // Keep updateTime empty until an admin sets the market's daily IST schedule.
 const markets=[
-  {name:"KALYAN",result:"—",updateTime:null,todaySlide:null},
-  {name:"MILAN DAY",result:"—",updateTime:null,todaySlide:null},
-  {name:"RAJDHANI",result:"—",updateTime:null,todaySlide:null},
-  {name:"MAIN BAZAAR",result:"—",updateTime:null,todaySlide:null},
-  {name:"SHRIDEVI",result:"—",updateTime:null,todaySlide:null},
-  {name:"PADMAVATI",result:"—",updateTime:null,todaySlide:null}
+  {name:"KALYAN",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
+  {name:"MILAN DAY",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
+  {name:"RAJDHANI",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
+  {name:"MAIN BAZAAR",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
+  {name:"SHRIDEVI",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
+  {name:"PADMAVATI",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null}
 ];
 const IST_ZONE="Asia/Kolkata";
 function istParts(){
@@ -22,7 +22,8 @@ function renderScheduledContent(){
   const due=markets.filter(m=>marketIsDue(m,now));
   $("liveRows").innerHTML=due.length?due.map(m=>`<div class="live-row"><strong class="live-market">${m.name}</strong><span class="live-status">Result Loading...</span><span class="live-pill"><i></i>LIVE</span></div>`).join(""):'<p class="empty-copy">Market updates will appear here at their scheduled times.</p>';
   $("marketSlides").hidden=true;
-  const slides=due.filter(m=>m.todaySlide&&typeof m.todaySlide==="object");
+  const todayKey=`${now.year}-${now.month}-${now.day}`;
+  const slides=due.filter(m=>m.todaySlide&&m.todaySlideDate===todayKey&&typeof m.todaySlide==="object");
   if(slides.length){
     $("marketSlides").hidden=false;
     $("slidesTrack").innerHTML=slides.map(m=>{
