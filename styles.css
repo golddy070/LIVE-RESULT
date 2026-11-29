@@ -123,3 +123,16 @@ body.dark .market-slide .slide-lead{color:#e1eaff}
 .public-chart-record strong{font-size:13px;color:var(--blue)}
 .public-chart-record span{font-size:17px;font-weight:850;white-space:pre-wrap;overflow-wrap:anywhere}
 .public-chart-record small{font-size:12px;color:var(--muted);white-space:pre-wrap}
+
+
+/* Weekly panna/jodi chart */
+.chart-week-scroll{width:100%;overflow-x:auto;padding:4px 0 8px}
+.result-chart{width:100%;min-width:330px;border-collapse:separate;border-spacing:3px;table-layout:fixed}
+.result-chart th{font-size:11px;color:var(--blue);padding:7px 2px;background:var(--surface-soft);border-radius:6px}
+.result-chart td{vertical-align:top;padding:0}
+.chart-day{min-height:94px;border:1px solid var(--line);border-radius:7px;padding:4px 2px;background:var(--surface-soft);text-align:center}
+.chart-day>small{display:block;font-size:9px;color:var(--muted);margin-bottom:5px}
+.chart-digits{display:grid;grid-template-columns:1fr 1.15fr 1fr;grid-template-rows:repeat(3,17px);align-items:center;justify-items:center;font-size:13px;font-weight:900;line-height:1}
+.chart-digits b{font-size:11px;color:var(--blue);font-weight:1000}
+.chart-raw{display:block;font-size:10px;overflow-wrap:anywhere;font-weight:800}
+.chart-empty{background:transparent}
