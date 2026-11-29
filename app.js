@@ -121,9 +121,9 @@ $("menuToggle").addEventListener("click",()=>{
 function closeMenu(){$("menuToggle").classList.remove("open");$("menuToggle").setAttribute("aria-expanded","false");$("menuToggle").setAttribute("aria-label","Open navigation");$("radialMenu").hidden=true;}
 function chartParts(value){
   const parts=String(value||"").trim().split("-").map(x=>x.trim());
-  const open=/^\\d{3}$/.test(parts[0]||"")?parts[0]:"";
-  const jodi=/^\\d{1,2}$/.test(parts[1]||"")?parts[1]:"";
-  const close=/^\\d{3}$/.test(parts[2]||"")?parts[2]:"";
+  const open=/^\d{3}$/.test(parts[0]||"")?parts[0]:"";
+  const jodi=/^\d{1,2}$/.test(parts[1]||"")?parts[1]:"";
+  const close=/^\d{3}$/.test(parts[2]||"")?parts[2]:"";
   return {open,jodi,close};
 }
 function renderChartHistory(records){
@@ -183,8 +183,8 @@ async function loadPublishedLiveResult(){
       const savedMarkets=published.markets.filter(Boolean).map((saved,i)=>({
         id:cleanPublicText(saved.id||("market-"+i),80),
         name:cleanPublicText(saved.name,50)||("MARKET "+(i+1)),
-        openTime:/^([01]\\d|2[0-3]):[0-5]\\d$/.test(saved.openTime||"")?saved.openTime:"00:00",
-        closeTime:/^([01]\\d|2[0-3]):[0-5]\\d$/.test(saved.closeTime||"")?saved.closeTime:"23:59",
+        openTime:/^([01]\d|2[0-3]):[0-5]\d$/.test(saved.openTime||"")?saved.openTime:"00:00",
+        closeTime:/^([01]\d|2[0-3]):[0-5]\d$/.test(saved.closeTime||"")?saved.closeTime:"23:59",
         result:cleanPublicText(saved.result,40)||"—",
         active:saved.active!==false,
         chartHistory:Array.isArray(saved.chartHistory)?saved.chartHistory.map(r=>({date:cleanPublicText(r.date,10),value:cleanPublicText(r.value,300),notes:cleanPublicText(r.notes,500)})):[]
@@ -195,8 +195,8 @@ async function loadPublishedLiveResult(){
     const today=istParts(),todayKey=today.year+"-"+today.month+"-"+today.day;
     const normalizeDate=value=>{
       const raw=String(value||"").trim();
-      if(/^\\d{4}-\\d{2}-\\d{2}$/.test(raw))return raw;
-      const match=raw.match(/^(\\d{1,2})[\\/.-](\\d{1,2})[\\/.-](\\d{4})$/);
+      if(/^\d{4}-\d{2}-\d{2}$/.test(raw))return raw;
+      const match=raw.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
       return match?match[3]+"-"+match[2].padStart(2,"0")+"-"+match[1].padStart(2,"0"):"";
     };
     (published.slides||[]).filter(s=>s&&normalizeDate(s.date)===todayKey).forEach(s=>{
