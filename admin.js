@@ -20,7 +20,7 @@ async function loadState(){const {data,error}=await sb.from("live_result_data").
 function syncResultChart(m){
   if(!m)return;
   const value=String(m.result||"").trim();
-  if(!/^\\d{3}(?:-\\d{1,2})?(?:-\\d{3})?$/.test(value))return;
+  if(!/^\d{3}(?:-\d{1,2})?(?:-\d{3})?$/.test(value))return;
   const date=$("resultDate").value||indiaDate();
   const record={date,value,notes:"Automatically updated from the market result"};
   const existing=m.chartHistory.findIndex(x=>x.date===date);
