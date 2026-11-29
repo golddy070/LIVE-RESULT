@@ -112,3 +112,5 @@ body.dark .market-slide .slide-lead{color:#e1eaff}
 @media(min-width:650px){
   .wheel-wrap{width:min(340px,100%)}
 }
+
+.admin-entry{display:inline-block;margin-top:7px;color:var(--blue);font-weight:700;text-decoration:none;font-size:12px}.admin-entry:hover{text-decoration:underline}
