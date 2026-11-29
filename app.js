@@ -14,7 +14,7 @@ function istParts(){
   return Object.fromEntries(parts.filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
 }
 function marketIsDue(m,now){
-  if(!m.updateTime||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(m.updateTime))return false;
+  if(!m.updateTime||!/^([01]\d|2[0-3]):[0-5]\d$/.test(m.updateTime))return false;
   return now.hour+now.minute/60 >= Number(m.updateTime.slice(0,2))+Number(m.updateTime.slice(3,5))/60;
 }
 function renderScheduledContent(){
