@@ -118,7 +118,7 @@ $("menuToggle").addEventListener("click",()=>{
   $("menuToggle").setAttribute("aria-label",open?"Open navigation":"Close navigation");$("radialMenu").hidden=open;
 });
 function closeMenu(){$("menuToggle").classList.remove("open");$("menuToggle").setAttribute("aria-expanded","false");$("menuToggle").setAttribute("aria-label","Open navigation");$("radialMenu").hidden=true;}
-function openChart(index){const market=markets[index];$("chartTitle").textContent=market.name;$("chartDialog").showModal();closeMenu();}
+function openChart(index){const market=markets[index];$("chartTitle").textContent=market.name;const records=Array.isArray(market.chartHistory)?market.chartHistory.slice().sort((a,b)=>b.date.localeCompare(a.date)):[];$("chartNotice").innerHTML=records.length?records.map(r=>'<div class="public-chart-record"><strong>'+cleanPublicText(r.date,10)+'</strong><span>'+cleanPublicText(r.value,300)+'</span>'+(r.notes?'<small>'+cleanPublicText(r.notes,500)+'</small>':'')+'</div>').join(""):'No chart history has been published for this market yet.';$("chartDialog").showModal();closeMenu();}
 $("markets").addEventListener("click",e=>{const b=e.target.closest("[data-chart]");if(b)openChart(Number(b.dataset.chart));});
 $("pickerMarkets").addEventListener("click",e=>{const b=e.target.closest("[data-pick-chart]");if(!b)return;$("marketPicker").close();openChart(Number(b.dataset.pickChart));});
 $("closeChart").addEventListener("click",()=>$("chartDialog").close());
@@ -140,25 +140,27 @@ const LIVE_RESULT_SUPABASE_KEY="sb_publishable_G4erXVdOECXxkCI6JpJvyQ_WSAq7aTX";
 function cleanPublicText(value,max=160){return String(value??"").replace(/[<>]/g,"").slice(0,max);}
 async function loadPublishedLiveResult(){
   try{
-    const response=await fetch(LIVE_RESULT_SUPABASE_URL+"/rest/v1/live_result_data?id=eq.1&select=data",{headers:{apikey:LIVE_RESULT_SUPABASE_KEY}});
+    const response=await fetch(LIVE_RESULT_SUPABASE_URL+"/rest/v1/live_result_data?id=eq.1&select=data",{cache:"no-store",headers:{apikey:LIVE_RESULT_SUPABASE_KEY,Accept:"application/json"}});
     if(!response.ok)throw new Error("Result service unavailable");
     const rows=await response.json();
     if(!rows.length||!rows[0].data)return;
     const published=rows[0].data;
     if(Array.isArray(published.markets)){
-      published.markets.forEach((saved,i)=>{
-        if(!saved||!markets[i])return;
-        markets[i].name=cleanPublicText(saved.name,50)||markets[i].name;
-        markets[i].openTime=/^([01]\\d|2[0-3]):[0-5]\\d$/.test(saved.openTime||"")?saved.openTime:markets[i].openTime;
-        markets[i].closeTime=/^([01]\\d|2[0-3]):[0-5]\\d$/.test(saved.closeTime||"")?saved.closeTime:markets[i].closeTime;
-        markets[i].result=cleanPublicText(saved.result,40)||"—";
-        markets[i].active=saved.active!==false;
-      });
+      const savedMarkets=published.markets.filter(Boolean).map((saved,i)=>({
+        id:cleanPublicText(saved.id||("market-"+i),80),
+        name:cleanPublicText(saved.name,50)||("MARKET "+(i+1)),
+        openTime:/^([01]\\d|2[0-3]):[0-5]\\d$/.test(saved.openTime||"")?saved.openTime:"00:00",
+        closeTime:/^([01]\\d|2[0-3]):[0-5]\\d$/.test(saved.closeTime||"")?saved.closeTime:"23:59",
+        result:cleanPublicText(saved.result,40)||"—",
+        active:saved.active!==false,
+        chartHistory:Array.isArray(saved.chartHistory)?saved.chartHistory.map(r=>({date:cleanPublicText(r.date,10),value:cleanPublicText(r.value,300),notes:cleanPublicText(r.notes,500)})):[]
+      }));
+      markets.splice(0,markets.length,...savedMarkets);
     }
     markets.forEach(m=>{m.todaySlide=null;m.todaySlideDate=null;});
     const today=istParts(),todayKey=today.year+"-"+today.month+"-"+today.day;
     (published.slides||[]).filter(s=>s&&s.date===todayKey).forEach(s=>{
-      const market=markets.find(m=>m.name===s.marketName);
+      const market=markets.find(m=>(s.marketId&&m.id===s.marketId)||m.name===s.marketName);
       if(market){market.todaySlideDate=todayKey;market.todaySlide={title:cleanPublicText(s.title,100),lead:cleanPublicText(s.lead,180),line1:cleanPublicText(s.line1,180),line2:cleanPublicText(s.line2,180),line3:cleanPublicText(s.line3,180)};}
     });
     const announcement=published.announcement||{};
