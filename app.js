@@ -1,37 +1,43 @@
-// Market schedules and today's slide content will be supplied by the admin dashboard.
-// Keep updateTime empty until an admin sets the market's daily IST schedule.
+// Default market opening and closing times (IST). Admin settings will be able to override these values.
 const markets=[
-  {name:"SRIDEVI",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
-  {name:"PADMAVATI",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
-  {name:"TIME BAZAR",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
-  {name:"SOLAPUR DAY",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
-  {name:"MILAN DAY",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
-  {name:"RAJDHANI DAY",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
-  {name:"KALYAN",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
-  {name:"SRIDEVI NIGHT",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
-  {name:"PADMAVTI NIGHT",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
-  {name:"SOLAPUR NIGHT",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
-  {name:"MILAN NIGHT",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
-  {name:"KALYAN NIGHT",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
-  {name:"RAJDHANI NIGHT",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null},
-  {name:"MAIN BAZAR",result:"—",updateTime:null,todaySlideDate:null,todaySlide:null}
+  {name:"SRIDEVI",openTime:"11:25",closeTime:"12:25",result:"—",todaySlideDate:null,todaySlide:null},
+  {name:"PADMAVATI",openTime:"11:40",closeTime:"12:40",result:"—",todaySlideDate:null,todaySlide:null},
+  {name:"TIME BAZAR",openTime:"12:50",closeTime:"13:50",result:"—",todaySlideDate:null,todaySlide:null},
+  {name:"SOLAPUR DAY",openTime:"13:20",closeTime:"14:20",result:"—",todaySlideDate:null,todaySlide:null},
+  {name:"MILAN DAY",openTime:"14:55",closeTime:"16:55",result:"—",todaySlideDate:null,todaySlide:null},
+  {name:"RAJDHANI DAY",openTime:"15:00",closeTime:"17:00",result:"—",todaySlideDate:null,todaySlide:null},
+  {name:"KALYAN",openTime:"16:00",closeTime:"18:00",result:"—",todaySlideDate:null,todaySlide:null},
+  {name:"SRIDEVI NIGHT",openTime:"19:00",closeTime:"20:00",result:"—",todaySlideDate:null,todaySlide:null},
+  {name:"PADMAVTI NIGHT",openTime:"19:50",closeTime:"20:50",result:"—",todaySlideDate:null,todaySlide:null},
+  {name:"SOLAPUR NIGHT",openTime:"20:20",closeTime:"21:20",result:"—",todaySlideDate:null,todaySlide:null},
+  {name:"MILAN NIGHT",openTime:"20:55",closeTime:"22:55",result:"—",todaySlideDate:null,todaySlide:null},
+  {name:"KALYAN NIGHT",openTime:"21:25",closeTime:"23:25",result:"—",todaySlideDate:null,todaySlide:null},
+  {name:"RAJDHANI NIGHT",openTime:"21:25",closeTime:"23:40",result:"—",todaySlideDate:null,todaySlide:null},
+  {name:"MAIN BAZAR",openTime:"21:50",closeTime:"00:10",result:"—",todaySlideDate:null,todaySlide:null}
 ];
 const IST_ZONE="Asia/Kolkata";
 function istParts(){
   const parts=new Intl.DateTimeFormat("en-GB",{timeZone:IST_ZONE,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
   return Object.fromEntries(parts.filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
 }
-function marketIsDue(m,now){
-  if(!m.updateTime||!/^([01]\d|2[0-3]):[0-5]\d$/.test(m.updateTime))return false;
-  return now.hour+now.minute/60 >= Number(m.updateTime.slice(0,2))+Number(m.updateTime.slice(3,5))/60;
+function clockMinutes(value){const [h,m]=value.split(":").map(Number);return h*60+m;}
+function marketIsVisible(m,now){
+  if(!m.active)return false;
+  const open=clockMinutes(m.openTime),close=clockMinutes(m.closeTime);
+  const nowMinutes=Number(now.hour)*60+Number(now.minute);
+  const windowStart=(open-10+1440)%1440;
+  const duration=(close-open+1440)%1440;
+  const elapsed=(nowMinutes-windowStart+1440)%1440;
+  return elapsed<=duration+40;
 }
 function renderScheduledContent(){
   const now=istParts();
-  const due=markets.filter(m=>marketIsDue(m,now));
-  $("liveRows").innerHTML=due.length?due.map(m=>`<div class="live-row"><strong class="live-market">${m.name}</strong><span class="live-status">Result Loading...</span><span class="live-pill"><i></i>LIVE</span></div>`).join(""):'<p class="empty-copy">Market updates will appear here at their scheduled times.</p>';
+  const visible=markets.filter(m=>marketIsVisible(m,now));
+  $("liveRows").innerHTML=visible.length?visible.map(m=>`<div class="live-row"><strong class="live-market">${m.name}</strong><span class="live-status">Result Loading...</span><span class="live-pill"><i></i>LIVE</span></div>`).join(""):'<p class="empty-copy">Market updates will appear here at their scheduled times.</p>';
   $("marketSlides").hidden=false;
   const todayKey=`${now.year}-${now.month}-${now.day}`;
-  const slides=due.filter(m=>m.todaySlide&&m.todaySlideDate===todayKey&&typeof m.todaySlide==="object");
+  // Slides are controlled by their own daily content settings, not by market opening/closing times.
+  const slides=markets.filter(m=>m.todaySlide&&m.todaySlideDate===todayKey&&typeof m.todaySlide==="object");
   if(slides.length){
     $("marketSlides").hidden=false;
     $("slidesTrack").innerHTML=slides.map(m=>{
@@ -39,7 +45,7 @@ function renderScheduledContent(){
       const lines=[s.line1,s.line2,s.line3].filter(Boolean).map(v=>String(v).replace(/[<>]/g,"")).join("\\n");
       return `<article class="market-slide"><h3>${String(s.title||m.name).replace(/[<>]/g,"")}</h3>${s.lead?`<p class="slide-lead">${String(s.lead).replace(/[<>]/g,"")}</p>`:""}<p class="slide-lines">${lines}</p><p class="slide-foot">Today's market information</p></article>`;
     }).join("");
-  }else{$("slidesTrack").innerHTML='<p class="empty-copy">No market slides are scheduled yet. Today's slides will appear here at each market's update time.</p>';}
+  }else{$("slidesTrack").innerHTML='<p class="empty-copy">No market slides are scheduled yet. Today\'s slides will appear here.</p>';}
 }
 const translations={
  en:{live:"LIVE UPDATE",results:"ALL MARKET RESULTS",fun:"FUN ZONE",funDesc:"Spin the wheels for entertainment only. These games are not connected to market results.",single:"SINGLE DIGIT ROULETTE",double:"DOUBLE DIGIT ROULETTE",tap:"Tap the wheel to spin",chart:"CHART",cartoon:"CARTOON",blogs:"BLOGS / COMMUNITY",contact:"CONTACT"},
