@@ -25,43 +25,54 @@ button,select{font:inherit}button{cursor:pointer}.site-header{width:100%;padding
 @media(max-width:370px){.market-head{padding-left:55px;padding-right:67px}.chart-button{padding:6px 8px;font-size:9px}.market h3{font-size:16px}.header-controls{gap:8px}}
 
 
-/* Approved border refinement: outer content frame + individual section frames */
+/* VISIBLE NEON GLOW BORDERS — approved page + section treatment */
 .page-shell{
-  border:1px solid var(--line);
-  border-radius:22px;
-  margin:14px auto 24px;
+  width:min(900px,calc(100% - 24px));
+  margin:12px auto 24px;
   padding:16px 16px 22px;
-  box-shadow:var(--shadow);
+  border:2px solid transparent;
+  border-radius:24px;
+  background:
+    linear-gradient(var(--page),var(--page)) padding-box,
+    linear-gradient(125deg,#00c8ff 0%,#6b5cff 28%,#ff42b3 55%,#ffad32 78%,#00d7a5 100%) border-box;
+  box-shadow:
+    0 0 7px rgba(0,200,255,.55),
+    0 0 18px rgba(107,92,255,.38),
+    0 0 34px rgba(255,66,179,.22);
 }
 .section-block{
-  border:1px solid var(--line);
-  border-radius:17px;
+  position:relative;
+  border:2px solid transparent;
+  border-radius:18px;
   padding:18px 14px;
   margin:0 0 16px;
-  background:var(--surface);
+  background:
+    linear-gradient(var(--surface),var(--surface)) padding-box,
+    linear-gradient(115deg,#00c8ff,#7b61ff 35%,#ff48b8 70%,#ffad32) border-box;
+  box-shadow:
+    0 0 5px rgba(0,200,255,.42),
+    0 0 13px rgba(123,97,255,.27),
+    inset 0 0 10px rgba(0,200,255,.045);
 }
 .section-block:last-child{margin-bottom:0}
 .announcement{
-  border-width:1px;
-  border-radius:17px;
+  border:2px solid transparent;
+  border-radius:18px;
+  background:
+    linear-gradient(var(--surface),var(--surface)) padding-box,
+    linear-gradient(115deg,#00c8ff,#7b61ff,#ff48b8) border-box;
+  box-shadow:0 0 7px rgba(123,97,255,.4),0 0 17px rgba(255,72,184,.22);
   margin:0 0 16px;
-}
-.live-section,.results-section,.fun-section,
-.cartoon-section,.blog-section,.contact-section{
-  padding-top:18px;
-}
-.site-footer{
-  border-top:1px solid var(--line);
 }
 @media(max-width:480px){
   .page-shell{
     width:calc(100% - 16px);
     margin:8px auto 18px;
     padding:10px 9px 14px;
-    border-radius:18px;
+    border-radius:20px;
   }
   .section-block{
-    border-radius:14px;
+    border-radius:15px;
     padding:15px 10px;
     margin-bottom:12px;
   }
