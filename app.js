@@ -56,8 +56,9 @@ const $=id=>document.getElementById(id);
 let toastTimer;
 function toast(message){const node=$("toast");node.textContent=message;node.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.remove("show"),2300);}
 function renderMarkets(){
-  $("markets").innerHTML=markets.map((m,i)=>`<article class="market"><div class="market-head"><h3>${m.name}</h3><button class="chart-button" type="button" data-chart="${i}">CHART</button></div><div class="result-number">${m.result}</div></article>`).join("");
-  $("pickerMarkets").innerHTML=markets.map((m,i)=>`<button type="button" data-pick-chart="${i}">${m.name}</button>`).join("");
+  const visibleMarkets=markets.map((m,i)=>({m,i})).filter(x=>x.m.active!==false);
+  $("markets").innerHTML=visibleMarkets.map(({m,i})=>`<article class="market"><div class="market-head"><h3>${m.name}</h3><button class="chart-button" type="button" data-chart="${i}">CHART</button></div><div class="result-number">${m.result}</div></article>`).join("");
+  $("pickerMarkets").innerHTML=visibleMarkets.map(({m,i})=>`<button type="button" data-pick-chart="${i}">${m.name}</button>`).join("");
   renderScheduledContent();
 }
 function setLanguage(lang){
