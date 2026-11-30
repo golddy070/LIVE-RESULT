@@ -216,7 +216,6 @@ async function loadPublishedLiveResult(){
       }));
       markets.splice(0,markets.length,...savedMarkets);
     }
-    markets.forEach(m=>{m.todaySlide=null;m.todaySlideDate=null;});
     const today=istParts(),todayKey=today.year+"-"+today.month+"-"+today.day;
     const normalizeDate=value=>{
       const raw=String(value||"").trim();
@@ -224,9 +223,18 @@ async function loadPublishedLiveResult(){
       const match=raw.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
       return match?match[3]+"-"+match[2].padStart(2,"0")+"-"+match[1].padStart(2,"0"):"";
     };
-    (published.slides||[]).filter(s=>s&&normalizeDate(s.date)===todayKey).forEach(s=>{
+    // Keep each market's most recently published slide visible until an admin replaces it.
+    const latestSlides=new Map();
+    (published.slides||[]).filter(s=>s&&normalizeDate(s.date)&&normalizeDate(s.date)<=todayKey).forEach(s=>{
       const market=markets.find(m=>(s.marketId&&m.id===s.marketId)||m.name.toLowerCase()===String(s.marketName||"").toLowerCase());
-      if(market){market.todaySlideDate=todayKey;market.todaySlide={title:cleanPublicText(s.title,100),lead:cleanPublicText(s.lead,180),line1:cleanPublicText(s.line1,180),line2:cleanPublicText(s.line2,180),line3:cleanPublicText(s.line3,180)};}
+      if(!market)return;
+      const slideDate=normalizeDate(s.date),previous=latestSlides.get(market.id);
+      if(!previous||slideDate>=normalizeDate(previous.date))latestSlides.set(market.id,s);
+    });
+    markets.forEach(m=>{
+      const saved=latestSlides.get(m.id);
+      m.todaySlideDate=saved?normalizeDate(saved.date):null;
+      m.todaySlide=saved?{title:cleanPublicText(saved.title,100),lead:cleanPublicText(saved.lead,180),line1:cleanPublicText(saved.line1,180),line2:cleanPublicText(saved.line2,180),line3:cleanPublicText(saved.line3,180)}:null;
     });
     const announcement=published.announcement||{};
     $("announcement").hidden=!(announcement.active&&announcement.message);
@@ -239,14 +247,13 @@ renderScheduledContent=function(){
   const now=istParts();
   const visible=markets.filter(m=>marketIsVisible(m,now));
   $("liveRows").innerHTML=visible.length?visible.map(m=>'<div class="live-row"><strong class="live-market">'+cleanPublicText(m.name,50)+'</strong><span class="live-status">'+(m.result&&m.result!=="—"?renderMainResult(m.result):"Result Loading...")+'</span><span class="live-pill"><i></i>LIVE</span></div>').join(""):'<p class="empty-copy">Market updates will appear here at their scheduled times.</p>';
-  const todayKey=now.year+"-"+now.month+"-"+now.day;
-  const slides=markets.filter(m=>m.active!==false&&m.todaySlide&&m.todaySlideDate===todayKey);
-  $("marketSlides").hidden=!slides.length;
-  $("slidesTrack").innerHTML=slides.map(m=>{
+  const slides=markets.filter(m=>m.todaySlide&&typeof m.todaySlide==="object");
+  $("marketSlides").hidden=false;
+  $("slidesTrack").innerHTML=slides.length?slides.map(m=>{
     const s=m.todaySlide;
     const lines=[s.line1,s.line2,s.line3].filter(Boolean).map(v=>cleanPublicText(v,180)).join("\\n");
-    return '<article class="market-slide"><h3>'+cleanPublicText(s.title||m.name,100)+'</h3>'+(s.lead?'<p class="slide-lead">'+cleanPublicText(s.lead,180)+'</p>':"")+'<p class="slide-lines">'+lines+'</p><p class="slide-foot">Today\'s market information</p></article>';
-  }).join("");
+    return '<article class="market-slide"><h3>'+cleanPublicText(s.title||m.name,100)+'</h3>'+(s.lead?'<p class="slide-lead">'+cleanPublicText(s.lead,180)+'</p>':"")+'<p class="slide-lines">'+lines+'</p><p class="slide-foot">Market information</p></article>';
+  }).join(""):'<p class="empty-copy">No market slides have been published yet.</p>';
 };
 loadPublishedLiveResult();
 setInterval(loadPublishedLiveResult,30000);
