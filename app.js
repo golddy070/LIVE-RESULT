@@ -47,7 +47,7 @@ const $=id=>document.getElementById(id);
 let toastTimer;
 function toast(message){const node=$("toast");node.textContent=message;node.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.remove("show"),2300);}
 function formatMarketClock(value){
-  if(!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(value||""))return "";
+  if(!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(value||""))return "";
   const [hour,minute]=value.split(":").map(Number);
   return (hour%12||12)+":"+String(minute).padStart(2,"0")+" "+(hour>=12?"PM":"AM");
 }
