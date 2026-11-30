@@ -762,3 +762,13 @@ body.dark .page-shell>.section-block .section-heading h1,
 body.dark .page-shell>.section-block .section-heading h2,
 body.dark .page-shell>.section-block .section-heading h3{color:#ffd1df}
 body.dark .page-shell>.section-block .section-heading p{color:#e0d7df}
+
+/* Requested full-width top panel and stronger LIVE UPDATE hierarchy */
+.top-banner-slot{
+  display:block;width:100%;min-height:5cm;box-sizing:border-box;
+  margin:0 0 18px;border:1px solid var(--line);border-radius:13px;
+  background:linear-gradient(110deg,var(--surface),var(--surface-soft));
+}
+.live-section .section-heading h1{font-size:clamp(30px,7vw,40px);font-weight:950;letter-spacing:.7px}
+.live-market{font-size:clamp(21px,5.5vw,27px);font-weight:950;letter-spacing:.6px}
+.live-status{font-size:15px;font-weight:700}
