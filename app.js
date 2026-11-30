@@ -33,32 +33,37 @@ function marketIsVisible(m,now){
 function renderScheduledContent(){
   const now=istParts();
   const visible=markets.filter(m=>marketIsVisible(m,now));
-  $("liveRows").innerHTML=visible.length?visible.map(m=>`<div class="live-row"><strong class="live-market">${m.name}</strong><span class="live-status">Result Loading...</span><span class="live-pill"><i></i>LIVE</span></div>`).join(""):'<p class="empty-copy">Market updates will appear here at their scheduled times.</p>';
-  $("marketSlides").hidden=false;
-  const todayKey=`${now.year}-${now.month}-${now.day}`;
-  // Slides are controlled by their own daily content settings, not by market opening/closing times.
-  const slides=markets.filter(m=>m.todaySlide&&m.todaySlideDate===todayKey&&typeof m.todaySlide==="object");
-  if(slides.length){
-    $("marketSlides").hidden=false;
-    $("slidesTrack").innerHTML=slides.map(m=>{
-      const s=m.todaySlide;
-      const lines=[s.line1,s.line2,s.line3].filter(Boolean).map(v=>String(v).replace(/[<>]/g,"")).join("\\n");
-      return `<article class="market-slide"><h3>${String(s.title||m.name).replace(/[<>]/g,"")}</h3>${s.lead?`<p class="slide-lead">${String(s.lead).replace(/[<>]/g,"")}</p>`:""}<p class="slide-lines">${lines}</p><p class="slide-foot">Today's market information</p></article>`;
-    }).join("");
-  }else{$("slidesTrack").innerHTML='<p class="empty-copy">No market slides are scheduled yet. Today\'s slides will appear here.</p>';}
+  $("liveRows").innerHTML=visible.length?visible.map(m=>`<div class="live-row"><strong class="live-market">${cleanPublicText(m.name,50)}</strong><span class="live-status">${m.result&&m.result!=="—"?renderMainResult(m.result):"Result Loading..."}</span><span class="live-pill"><i></i>LIVE</span></div>`).join(""):'<p class="empty-copy">Market updates will appear here at their scheduled times.</p>';
+  const slides=markets.filter(m=>m.todaySlide&&typeof m.todaySlide==="object");
+  $("marketSlides").hidden=!slides.length;
+  $("slidesTrack").innerHTML=slides.map(m=>`<article class="market-slide"><h3 class="slide-market-name">${cleanPublicText(m.name,50)}</h3></article>`).join("");
 }
 const translations={
- en:{live:"LIVE UPDATE",results:"ALL MARKET RESULTS",fun:"FUN ZONE",funDesc:"Spin the wheels for entertainment only. These games are not connected to market results.",single:"SINGLE DIGIT ROULETTE",double:"DOUBLE DIGIT ROULETTE",tap:"Tap the wheel to spin",chart:"CHART",cartoon:"CARTOON",blogs:"BLOGS / COMMUNITY",contact:"CONTACT"},
- hi:{live:"लाइव अपडेट",results:"सभी बाजार के परिणाम",fun:"मनोरंजन क्षेत्र",funDesc:"केवल मनोरंजन के लिए पहिया घुमाएं। ये खेल बाजार के परिणामों से जुड़े नहीं हैं।",single:"एक अंक रूलेट",double:"दो अंक रूलेट",tap:"घुमाने के लिए पहिये को छुएं",chart:"चार्ट",cartoon:"कार्टून",blogs:"ब्लॉग / समुदाय",contact:"संपर्क"},
- mr:{live:"लाईव्ह अपडेट",results:"सर्व बाजार निकाल",fun:"मनोरंजन विभाग",funDesc:"फक्त मनोरंजनासाठी चाक फिरवा. हे खेळ बाजार निकालांशी जोडलेले नाहीत.",single:"एक अंकी रूलेट",double:"दोन अंकी रूलेट",tap:"फिरवण्यासाठी चाकाला स्पर्श करा",chart:"चार्ट",cartoon:"कार्टून",blogs:"ब्लॉग / समुदाय",contact:"संपर्क"}
+ en:{live:"LIVE UPDATE",results:"ALL MARKET RESULTS",fun:"FUN ZONE",funDesc:"Spin the wheels for entertainment only. These games are not connected to market results.",single:"SINGLE DIGIT ROULETTE",double:"DOUBLE DIGIT ROULETTE",tap:"Tap the wheel to spin",chart:"CHART",jodi:"JODI",panel:"PANEL",cartoon:"CARTOON",blogs:"BLOGS / COMMUNITY",contact:"CONTACT"},
+ hi:{live:"लाइव अपडेट",results:"सभी बाजार के परिणाम",fun:"मनोरंजन क्षेत्र",funDesc:"केवल मनोरंजन के लिए पहिया घुमाएं। ये खेल बाजार के परिणामों से जुड़े नहीं हैं।",single:"एक अंक रूलेट",double:"दो अंक रूलेट",tap:"घुमाने के लिए पहिये को छुएं",chart:"चार्ट",jodi:"जोड़ी",panel:"पैनल",cartoon:"कार्टून",blogs:"ब्लॉग / समुदाय",contact:"संपर्क"},
+ mr:{live:"लाईव्ह अपडेट",results:"सर्व बाजार निकाल",fun:"मनोरंजन विभाग",funDesc:"फक्त मनोरंजनासाठी चाक फिरवा. हे खेळ बाजार निकालांशी जोडलेले नाहीत.",single:"एक अंकी रूलेट",double:"दोन अंकी रूलेट",tap:"फिरवण्यासाठी चाकाला स्पर्श करा",chart:"चार्ट",jodi:"जोडी",panel:"पॅनल",cartoon:"कार्टून",blogs:"ब्लॉग / समुदाय",contact:"संपर्क"}
 };
 const $=id=>document.getElementById(id);
 let toastTimer;
 function toast(message){const node=$("toast");node.textContent=message;node.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.remove("show"),2300);}
+function formatMarketClock(value){
+  if(!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(value||""))return "";
+  const [hour,minute]=value.split(":").map(Number);
+  return (hour%12||12)+":"+String(minute).padStart(2,"0")+" "+(hour>=12?"PM":"AM");
+}
 function renderMarkets(){
   const visibleMarkets=markets.map((m,i)=>({m,i})).filter(x=>x.m.active!==false);
-  $("markets").innerHTML=visibleMarkets.map(({m,i})=>`<article class="market"><div class="market-head"><h3>${m.name}</h3><button class="chart-button" type="button" data-chart="${i}">CHART</button></div><div class="result-number">${renderMainResult(m.result)}</div></article>`).join("");
-  $("pickerMarkets").innerHTML=visibleMarkets.map(({m,i})=>`<button type="button" data-pick-chart="${i}">${m.name}</button>`).join("");
+  const labels=translations[$("language").value]||translations.en;
+  $("markets").innerHTML=visibleMarkets.map(({m,i})=>{
+    const days=Number(m.daysPerWeek)===6?6:7;
+    const open=formatMarketClock(m.openTime),close=formatMarketClock(m.closeTime);
+    const timeLabel=open&&close?open+" - "+close:"";
+    return '<article class="market"><div class="market-name-row"><h3>'+cleanPublicText(m.name,50)+'</h3><span class="market-days">'+days+' DAYS</span></div>'+
+      '<div class="result-number">'+renderMainResult(m.result)+'</div>'+
+      (timeLabel?'<p class="market-time">'+timeLabel+'</p>':"")+
+      '<div class="market-actions"><button class="market-action-button chart-action-jodi" type="button" data-chart="'+i+'" data-chart-mode="jodi">'+labels.jodi+'</button><button class="market-action-button chart-action-panel" type="button" data-chart="'+i+'" data-chart-mode="panel">'+labels.panel+'</button></div></article>';
+  }).join("");
+  $("pickerMarkets").innerHTML=visibleMarkets.map(({m,i})=>'<button type="button" data-pick-chart="'+i+'">'+cleanPublicText(m.name,50)+'</button>').join("");
   renderScheduledContent();
 }
 function setLanguage(lang){
@@ -67,7 +72,7 @@ function setLanguage(lang){
   $("funDescription").textContent=t.funDesc;$("singleHeading").textContent=t.single;$("doubleHeading").textContent=t.double;
   $("singleHint").textContent=t.tap+" · 0–9";$("doubleHint").textContent=t.tap+" · 00–99";
   $("cartoonHeading").textContent=t.cartoon;$("blogHeading").textContent=t.blogs;$("contactHeading").textContent=t.contact;
-  document.querySelectorAll(".chart-button").forEach(b=>b.textContent=t.chart);
+  document.querySelectorAll(".chart-action-jodi").forEach(b=>b.textContent=t.jodi);document.querySelectorAll(".chart-action-panel").forEach(b=>b.textContent=t.panel);
 }
 function drawWheel(canvas,count){
   const ctx=canvas.getContext("2d"),size=canvas.width,c=size/2,r=size*.475;
@@ -174,8 +179,8 @@ function renderSelectedMarketChart(){
  $("jodiChartToggle").setAttribute("aria-pressed",String(chartViewMode==="jodi"));
  $("allChartsContent").innerHTML=renderChartHistory(Array.isArray(market.chartHistory)?market.chartHistory:[]);
 }
-function openChart(index){activeChartMarketIndex=Number(index)||0;chartViewMode="panel";renderSelectedMarketChart();$("chartDialog").showModal();closeMenu();}
-$("markets").addEventListener("click",e=>{const b=e.target.closest("[data-chart]");if(b)openChart(b.dataset.chart);});
+function openChart(index,mode="panel"){activeChartMarketIndex=Number(index)||0;chartViewMode=mode==="jodi"?"jodi":"panel";renderSelectedMarketChart();$("chartDialog").showModal();closeMenu();}
+$("markets").addEventListener("click",e=>{const b=e.target.closest("[data-chart]");if(b)openChart(b.dataset.chart,b.dataset.chartMode||"panel");});
 $("pickerMarkets").addEventListener("click",e=>{const b=e.target.closest("[data-pick-chart]");if(!b)return;$("marketPicker").close();openChart(b.dataset.pickChart);});
 $("panelChartToggle").addEventListener("click",()=>{chartViewMode="panel";renderSelectedMarketChart();});
 $("jodiChartToggle").addEventListener("click",()=>{chartViewMode="jodi";renderSelectedMarketChart();});
@@ -256,10 +261,8 @@ renderScheduledContent=function(){
   const visible=markets.filter(m=>marketIsVisible(m,now));
   $("liveRows").innerHTML=visible.length?visible.map(m=>'<div class="live-row"><strong class="live-market">'+cleanPublicText(m.name,50)+'</strong><span class="live-status">'+(m.result&&m.result!=="—"?renderMainResult(m.result):"Result Loading...")+'</span><span class="live-pill"><i></i>LIVE</span></div>').join(""):'<p class="empty-copy">Market updates will appear here at their scheduled times.</p>';
   const slides=markets.filter(m=>m.todaySlide&&typeof m.todaySlide==="object");
-  $("marketSlides").hidden=false;
-  $("slidesTrack").innerHTML=slides.length?slides.map(m=>{
-    return '<article class="market-slide"><h3 class="slide-market-name">'+cleanPublicText(m.name,50)+'</h3></article>';
-  }).join(""):'<p class="empty-copy">No market slides have been published yet.</p>';
+  $("marketSlides").hidden=!slides.length;
+  $("slidesTrack").innerHTML=slides.map(m=>'<article class="market-slide"><h3 class="slide-market-name">'+cleanPublicText(m.name,50)+'</h3></article>').join("");
 };
 loadPublishedLiveResult();
 setInterval(loadPublishedLiveResult,30000);
