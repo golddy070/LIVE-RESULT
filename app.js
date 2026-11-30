@@ -236,6 +236,14 @@ async function loadPublishedLiveResult(){
       m.todaySlideDate=saved?normalizeDate(saved.date):null;
       m.todaySlide=saved?{title:cleanPublicText(saved.title,100),lead:cleanPublicText(saved.lead,180),line1:cleanPublicText(saved.line1,180),line2:cleanPublicText(saved.line2,180),line3:cleanPublicText(saved.line3,180)}:null;
     });
+    const banner=published.topBanner||{};
+    const bannerText=cleanPublicText(banner.description,1200);
+    const bannerImage=typeof banner.imageData==="string"&&/^data:image\/(?:jpeg|png|webp);base64,/.test(banner.imageData)?banner.imageData:"";
+    const bannerEl=$("topBanner"),bannerContent=$("topBannerContent");
+    bannerContent.replaceChildren();
+    if(bannerText){const p=document.createElement("p");p.className="top-banner-description";p.textContent=bannerText;bannerContent.appendChild(p);}
+    if(bannerImage){const img=document.createElement("img");img.className="top-banner-photo";img.src=bannerImage;img.alt="Site banner";bannerContent.appendChild(img);}
+    bannerEl.hidden=!(bannerText||bannerImage);
     const announcement=published.announcement||{};
     $("announcement").hidden=!(announcement.active&&announcement.message);
     $("announcementTitle").textContent=cleanPublicText(announcement.title,100)||"ANNOUNCEMENT";
@@ -252,7 +260,7 @@ renderScheduledContent=function(){
   $("slidesTrack").innerHTML=slides.length?slides.map(m=>{
     const s=m.todaySlide;
     const lines=[s.line1,s.line2,s.line3].filter(Boolean).map(v=>cleanPublicText(v,180)).join("\\n");
-    return '<article class="market-slide"><h3>'+cleanPublicText(s.title||m.name,100)+'</h3>'+(s.lead?'<p class="slide-lead">'+cleanPublicText(s.lead,180)+'</p>':"")+'<p class="slide-lines">'+lines+'</p><p class="slide-foot">Market information</p></article>';
+    return '<article class="market-slide"><p class="slide-market-name">MARKET: '+cleanPublicText(m.name,50)+'</p>'+(s.title?'<h3>'+cleanPublicText(s.title,100)+'</h3>':"")+(s.lead?'<p class="slide-lead">'+cleanPublicText(s.lead,180)+'</p>':"")+'<p class="slide-lines">'+lines+'</p><p class="slide-foot">Market information</p></article>';
   }).join(""):'<p class="empty-copy">No market slides have been published yet.</p>';
 };
 loadPublishedLiveResult();
