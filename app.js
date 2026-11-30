@@ -241,8 +241,8 @@ async function loadPublishedLiveResult(){
     const bannerImage=typeof banner.imageData==="string"&&/^data:image\/(?:jpeg|png|webp);base64,/.test(banner.imageData)?banner.imageData:"";
     const bannerEl=$("topBanner"),bannerContent=$("topBannerContent");
     bannerContent.replaceChildren();
-    if(bannerText){const p=document.createElement("p");p.className="top-banner-description";p.textContent=bannerText;bannerContent.appendChild(p);}
     if(bannerImage){const img=document.createElement("img");img.className="top-banner-photo";img.src=bannerImage;img.alt="Site banner";bannerContent.appendChild(img);}
+    if(bannerText){const p=document.createElement("p");p.className="top-banner-description";p.textContent=bannerText;bannerContent.appendChild(p);}
     bannerEl.hidden=!(bannerText||bannerImage);
     const announcement=published.announcement||{};
     $("announcement").hidden=!(announcement.active&&announcement.message);
@@ -258,9 +258,7 @@ renderScheduledContent=function(){
   const slides=markets.filter(m=>m.todaySlide&&typeof m.todaySlide==="object");
   $("marketSlides").hidden=false;
   $("slidesTrack").innerHTML=slides.length?slides.map(m=>{
-    const s=m.todaySlide;
-    const lines=[s.line1,s.line2,s.line3].filter(Boolean).map(v=>cleanPublicText(v,180)).join("\\n");
-    return '<article class="market-slide"><p class="slide-market-name">MARKET: '+cleanPublicText(m.name,50)+'</p>'+(s.title?'<h3>'+cleanPublicText(s.title,100)+'</h3>':"")+(s.lead?'<p class="slide-lead">'+cleanPublicText(s.lead,180)+'</p>':"")+'<p class="slide-lines">'+lines+'</p><p class="slide-foot">Market information</p></article>';
+    return '<article class="market-slide"><h3 class="slide-market-name">'+cleanPublicText(m.name,50)+'</h3></article>';
   }).join(""):'<p class="empty-copy">No market slides have been published yet.</p>';
 };
 loadPublishedLiveResult();
