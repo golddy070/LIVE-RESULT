@@ -198,3 +198,191 @@ body.dark .market-slide .slide-lead{color:#e1eaff}
 .chart-fullscreen .chart-digits b{font-size:clamp(10px,3vw,14px)!important;line-height:1!important}
 .chart-fullscreen .chart-jodi-only{min-height:42px;font-size:clamp(13px,4vw,18px)}
 @media(max-width:380px){.chart-fullscreen .result-chart .chart-date-heading{width:60px}.chart-fullscreen .chart-day{min-height:60px}}
+
+
+/* DPBOSSX-inspired colour and market-card treatment.
+   Keep the existing LIVE RESULT page structure, controls and data flow intact. */
+:root{
+  color-scheme:light;
+  --page:#FFFDF7;
+  --surface:#FFFFFF;
+  --surface-soft:#FFF3E0;
+  --text:#212121;
+  --muted:#625b55;
+  --line:#F3A0BD;
+  --blue:#0D47A1;
+  --blue2:#0A194E;
+  --amber:#FFAD32;
+  --shadow:0 5px 16px rgba(10,25,78,.10);
+}
+.site-header{
+  border-bottom:1px solid #F06292;
+}
+.brand{
+  background:linear-gradient(100deg,#D81B60 0%,#8E0E28 55%,#212121 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  text-shadow:none;
+  -webkit-text-stroke:0;
+}
+.page-shell{
+  background:
+    linear-gradient(var(--page),var(--page)) padding-box,
+    linear-gradient(125deg,#D81B60 0%,#F06292 52%,#8E0E28 100%) border-box;
+  box-shadow:0 0 8px rgba(216,27,96,.18),0 0 18px rgba(240,98,146,.12);
+}
+.section-block{
+  background:
+    linear-gradient(var(--surface),var(--surface)) padding-box,
+    linear-gradient(115deg,#D81B60,#F06292 58%,#8E0E28) border-box;
+  box-shadow:0 2px 9px rgba(142,14,40,.07);
+}
+.announcement{
+  background:
+    linear-gradient(#FFF8FB,#FFF8FB) padding-box,
+    linear-gradient(115deg,#D81B60,#F06292) border-box;
+  box-shadow:0 3px 12px rgba(216,27,96,.10);
+}
+.section-heading h1,.section-heading h2{color:#212121}
+.eyebrow{color:#8E0E28}
+.markets{
+  display:grid;
+  gap:8px;
+}
+.market{
+  position:relative;
+  margin:0;
+  padding:14px 12px 12px;
+  border:2px solid #D81B60;
+  border-radius:12px;
+  border-bottom:2px solid #D81B60;
+  text-align:center;
+  background:linear-gradient(180deg,#FFD8A8 0%,#FFC582 100%);
+  box-shadow:0 2px 6px rgba(122,28,28,.10);
+}
+.market:last-child{border-bottom:2px solid #D81B60}
+.market-head{
+  min-height:38px;
+  padding-left:8px;
+  padding-right:82px;
+}
+.market h3{
+  color:#7A1C1C;
+  font-size:clamp(20px,5vw,25px);
+  font-weight:1000;
+  letter-spacing:.55px;
+  line-height:1.2;
+}
+.result-number{
+  color:#0D47A1;
+}
+.chart-button{
+  background:#0A194E;
+  color:#FFFFFF;
+  border:1px solid #D81B60;
+  border-radius:6px;
+  box-shadow:0 2px 5px rgba(0,0,0,.18);
+}
+.chart-button:hover{filter:brightness(1.14)}
+.live-row{
+  border:1px solid #F06292;
+  border-radius:11px;
+  background:linear-gradient(180deg,#FFF8EF 0%,#FFE8D0 100%);
+}
+.live-market{color:#7A1C1C}
+.live-status{color:#332b27}
+.live-pill{
+  background:#e8f5e9;
+  color:#1b5e20;
+}
+.live-pill i{
+  background:#2e9d50;
+  box-shadow:0 0 0 4px rgba(46,157,80,.16);
+}
+.market-slide{
+  background:linear-gradient(180deg,#FFD8A8 0%,#FFC582 100%);
+  border:2px solid #D81B60;
+  box-shadow:0 3px 10px rgba(142,14,40,.10);
+}
+.market-slide h3{color:#7A1C1C}
+.market-slide .slide-lead{color:#0D47A1}
+.chart-dialog{
+  border-color:#F06292;
+  background:#FFFDF7;
+  color:#212121;
+}
+.chart-fullscreen .dialog-head{
+  background:#FFFDF7;
+}
+.chart-latest{
+  background:#FFFFFF;
+  border-color:#F06292;
+}
+.chart-mode-switch button{
+  background:#0A194E;
+  border-color:#D81B60;
+  color:#FFFFFF;
+}
+.chart-mode-switch button.selected{
+  background:#8E0E28;
+  border-color:#D81B60;
+  color:#FFFFFF;
+}
+.result-chart th{
+  background:#0A194E;
+  color:#FFFFFF;
+  border-radius:5px;
+}
+.chart-day{
+  background:#FFF3E0;
+  border-color:#E0E0E0;
+}
+.chart-range-cell{
+  background:#FFFFFF;
+  border-color:#E0E0E0;
+}
+.chart-double-only{color:#0D47A1}
+.double-only-control{
+  color:#0D47A1;
+  border-color:#F06292;
+  background:#FFF8FB;
+}
+.roulette-card{
+  border-color:#F06292;
+  background:#FFFFFF;
+  box-shadow:0 3px 12px rgba(142,14,40,.08);
+}
+.roulette-card h3{color:#7A1C1C}
+.contact-link{
+  border-color:#F06292;
+  background:#FFFFFF;
+}
+.social-links a{
+  border-color:#F06292;
+  background:#FFF3E0;
+}
+.site-footer{border-top-color:#F06292}
+.admin-entry{color:#0D47A1}
+@media(max-width:480px){
+  .market{padding:13px 9px 11px}
+  .markets{gap:7px}
+}
+
+/* Preserve the existing dark-mode switch and its dark palette. */
+body.dark .market{
+  background:linear-gradient(180deg,#332b36 0%,#292538 100%);
+  border-color:#b94b78;
+}
+body.dark .market h3,
+body.dark .live-market,
+body.dark .roulette-card h3{color:#ffd1df}
+body.dark .result-number,
+body.dark .market-slide .slide-lead{color:#9bc7ff}
+body.dark .section-heading h1,
+body.dark .section-heading h2{color:var(--text)}
+body.dark .chart-dialog,
+body.dark .chart-fullscreen .dialog-head{background:var(--page);color:var(--text)}
+body.dark .chart-day,
+body.dark .chart-range-cell{background:var(--surface-soft);border-color:var(--line)}
+body.dark .result-chart th{background:#0A194E;color:#fff}
