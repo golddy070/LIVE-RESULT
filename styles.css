@@ -718,3 +718,47 @@ body.dark .chart-fullscreen .dialog-head{background:#101827;color:#f7f9ff}
 body.dark .chart-day,body.dark .chart-range-cell{background:#1c2b42;border-color:#314158}
 body.dark .result-chart th{background:#0A194E;color:#fff}
 body.dark .site-footer{background:#172337;color:#b7c3d5;border-top-color:#b94b78}
+
+
+/* User-approved request: fill the main page section boxes with the hero peach gradient. */
+.page-shell>.section-block,
+.page-shell>.announcement,
+.site-header{
+  background:linear-gradient(180deg,#FFD8A8 0%,#FFC47E 100%) !important;
+}
+.page-shell>.section-block{
+  border-color:#D81B60;
+}
+.site-header{
+  border-bottom:2px solid #D81B60;
+}
+.page-shell>.section-block .section-heading h1,
+.page-shell>.section-block .section-heading h2,
+.page-shell>.section-block .section-heading h3{
+  color:#7A1C1C;
+}
+.page-shell>.section-block .section-heading p{
+  color:#3f3029;
+}
+/* Keep controls readable against the warmer header background. */
+.site-header .icon-control,
+.site-header .btn-pill-toggle,
+.site-header .btn-hamburger{
+  background:linear-gradient(180deg,#122770,#0A194E);
+  color:#fff;
+}
+.site-header .language-control select{
+  background:#fff;
+  color:#222;
+  border-color:#D81B60;
+}
+/* Preserve legibility when visitors deliberately switch to dark mode. */
+body.dark .page-shell>.section-block,
+body.dark .page-shell>.announcement,
+body.dark .site-header{
+  background:linear-gradient(180deg,#332b36 0%,#292538 100%) !important;
+}
+body.dark .page-shell>.section-block .section-heading h1,
+body.dark .page-shell>.section-block .section-heading h2,
+body.dark .page-shell>.section-block .section-heading h3{color:#ffd1df}
+body.dark .page-shell>.section-block .section-heading p{color:#e0d7df}
