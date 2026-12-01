@@ -217,6 +217,7 @@ async function loadPublishedLiveResult(){
         closeTime:/^([01]\d|2[0-3]):[0-5]\d$/.test(saved.closeTime||"")?saved.closeTime:"23:59",
         result:cleanPublicText(saved.result,40)||"—",
         active:saved.active!==false,
+        heroHighlightColor:["gold","red","blue","green","purple"].includes(saved.heroHighlightColor)?saved.heroHighlightColor:"",
         daysPerWeek:Number(saved.daysPerWeek)===6?6:7,
         chartHistory:Array.isArray(saved.chartHistory)?saved.chartHistory.map(r=>({date:cleanPublicText(r.date,10),value:cleanPublicText(r.value,300),notes:cleanPublicText(r.notes,500)})):[],heroHighlightColor:["gold","red","blue","green","purple"].includes(saved.heroHighlightColor)?saved.heroHighlightColor:""
       }));
