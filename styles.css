@@ -1438,3 +1438,43 @@ body.dark .page-shell{border-color:#b94b78!important}
 @media(min-width:650px){
   .page-shell{width:min(520px,calc(100% - 24px))!important;max-width:520px!important}
 }
+
+
+/* Alignment refinement: continuous rounded header frame and matching footer. */
+.site-header{
+  box-sizing:border-box!important;
+  margin:6px 6px 12px!important;
+  width:calc(100% - 12px)!important;
+  border:2px solid #D81B60!important;
+  border-radius:13px!important;
+  border-bottom:2px solid #D81B60!important;
+  overflow:visible;
+}
+body.dark .site-header{border-color:#b94b78!important}
+.site-footer{
+  box-sizing:border-box!important;
+  width:min(520px,calc(100% - 20px))!important;
+  max-width:520px!important;
+  margin:-1px auto 12px!important;
+  padding:15px 12px!important;
+  min-height:76px;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:7px!important;
+  text-align:center!important;
+  color:#542b32!important;
+  background:linear-gradient(180deg,#FFD8A8 0%,#FFC47E 100%)!important;
+  border:1.5px solid #D81B60!important;
+  border-radius:0 0 14px 14px!important;
+  box-shadow:0 0 12px rgba(122,28,40,.10)!important;
+}
+.site-footer p{margin:0!important;color:#7A1C1C!important}
+.site-footer .admin-entry{color:#174c83!important;font-weight:800;text-decoration:none}
+body.dark .site-footer{
+  color:#f7dce6!important;
+  background:linear-gradient(180deg,#332b36 0%,#292538 100%)!important;
+  border-color:#b94b78!important;
+}
+body.dark .site-footer p,body.dark .site-footer .admin-entry{color:#f7dce6!important}
