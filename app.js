@@ -260,8 +260,8 @@ async function loadPublishedLiveResult(){
     $("announcementTitle").textContent=cleanPublicText(announcement.title,100)||"ANNOUNCEMENT";
     $("announcementMessage").textContent=cleanPublicText(announcement.message,1000);
     const announcement2=published.announcement2||{};
-    $("announcement2").hidden=!(announcement2.active&&announcement2.message);
-    $("announcement2Title").textContent=cleanPublicText(announcement2.title,100)||"ANNOUNCEMENT";
+    $("announcement2").hidden=false;
+    $("announcement2Title").textContent=cleanPublicText(announcement2.title,100)||"ANNOUNCEMENT 2";
     $("announcement2Message").textContent=cleanPublicText(announcement2.message,1500);
     const blogPosts=Array.isArray(published.blogPosts)?published.blogPosts.filter(p=>p&&p.published!==false):[];
     const blogList=$("blogList");
