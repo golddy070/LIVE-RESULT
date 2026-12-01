@@ -263,9 +263,9 @@ async function loadPublishedLiveResult(){
     $("announcementMessage").textContent=cleanPublicText(announcement.message,1000);
     const sectionLabels=published.sectionLabels||{};
     $("blogEyebrow").textContent=cleanPublicText(sectionLabels.blogEyebrow,80);$("blogEyebrow").hidden=!$("blogEyebrow").textContent;
-    $("blogHeading").textContent=cleanPublicText(sectionLabels.blogHeading,100);$("blogHeading").hidden=!$("blogHeading").textContent;
+    $("blogHeading").textContent=cleanPublicText(sectionLabels.blogHeading,100);$("blogHeading").hidden=!$("blogHeading").textContent;$("blogHeading").parentElement.hidden=!($("blogHeading").textContent||$("blogEyebrow").textContent);
     $("contactEyebrow").textContent=cleanPublicText(sectionLabels.contactEyebrow,80);$("contactEyebrow").hidden=!$("contactEyebrow").textContent;
-    $("contactHeading").textContent=cleanPublicText(sectionLabels.contactHeading,100);$("contactHeading").hidden=!$("contactHeading").textContent;
+    $("contactHeading").textContent=cleanPublicText(sectionLabels.contactHeading,100);$("contactHeading").hidden=!$("contactHeading").textContent;$("contactHeading").parentElement.hidden=!($("contactHeading").textContent||$("contactEyebrow").textContent);
     const announcement2=published.announcement2||{};
     $("announcement2").hidden=!(announcement2.active&&((sectionLabels.announcement2Heading||"").trim()||(announcement2.message||"").trim()));
     $("announcement2Title").textContent=cleanPublicText(sectionLabels.announcement2Heading,100);$("announcement2Title").hidden=!$("announcement2Title").textContent;
