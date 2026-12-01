@@ -58,7 +58,8 @@ function renderMarkets(){
     const days=Number(m.daysPerWeek)===6?6:7;
     const open=formatMarketClock(m.openTime),close=formatMarketClock(m.closeTime);
     const timeLabel=open&&close?open+" - "+close:"";
-    return '<article class="market"><div class="market-name-row"><h3>'+cleanPublicText(m.name,50)+'</h3><span class="market-days live-stars" role="img" aria-label="Live rating">★★★★★</span></div>'+
+    const highlight=["gold","red","blue","green","purple"].includes(m.heroHighlightColor)?m.heroHighlightColor:"";
+    return '<article class="market'+(highlight?' market-highlight-'+highlight:'')+'"><div class="market-name-row"><h3>'+cleanPublicText(m.name,50)+'</h3><span class="market-days live-stars" role="img" aria-label="Live rating">★★★★★</span></div>'+
       '<div class="result-number">'+renderMainResult(m.result)+'</div>'+
       (timeLabel?'<p class="market-time">'+timeLabel+'</p>':"")+
       '<div class="market-actions"><button class="market-action-button chart-action-jodi" type="button" data-chart="'+i+'" data-chart-mode="jodi">'+labels.jodi+'</button><button class="market-action-button chart-action-panel" type="button" data-chart="'+i+'" data-chart-mode="panel">'+labels.panel+'</button></div></article>';
@@ -217,7 +218,7 @@ async function loadPublishedLiveResult(){
         result:cleanPublicText(saved.result,40)||"—",
         active:saved.active!==false,
         daysPerWeek:Number(saved.daysPerWeek)===6?6:7,
-        chartHistory:Array.isArray(saved.chartHistory)?saved.chartHistory.map(r=>({date:cleanPublicText(r.date,10),value:cleanPublicText(r.value,300),notes:cleanPublicText(r.notes,500)})):[]
+        chartHistory:Array.isArray(saved.chartHistory)?saved.chartHistory.map(r=>({date:cleanPublicText(r.date,10),value:cleanPublicText(r.value,300),notes:cleanPublicText(r.notes,500)})):[],heroHighlightColor:["gold","red","blue","green","purple"].includes(saved.heroHighlightColor)?saved.heroHighlightColor:""
       }));
       markets.splice(0,markets.length,...savedMarkets);
     }
@@ -260,14 +261,14 @@ async function loadPublishedLiveResult(){
     $("announcementTitle").textContent=cleanPublicText(announcement.title,100)||"ANNOUNCEMENT";
     $("announcementMessage").textContent=cleanPublicText(announcement.message,1000);
     const sectionLabels=published.sectionLabels||{};
-    $("blogEyebrow").textContent=cleanPublicText(sectionLabels.blogEyebrow,80)||"NEWS & UPDATES";
-    $("blogHeading").textContent=cleanPublicText(sectionLabels.blogHeading,100)||"BLOGS / COMMUNITY";
-    $("contactEyebrow").textContent=cleanPublicText(sectionLabels.contactEyebrow,80)||"STAY CONNECTED";
-    $("contactHeading").textContent=cleanPublicText(sectionLabels.contactHeading,100)||"CONTACT";
+    $("blogEyebrow").textContent=cleanPublicText(sectionLabels.blogEyebrow,80);$("blogEyebrow").hidden=!$("blogEyebrow").textContent;
+    $("blogHeading").textContent=cleanPublicText(sectionLabels.blogHeading,100);$("blogHeading").hidden=!$("blogHeading").textContent;
+    $("contactEyebrow").textContent=cleanPublicText(sectionLabels.contactEyebrow,80);$("contactEyebrow").hidden=!$("contactEyebrow").textContent;
+    $("contactHeading").textContent=cleanPublicText(sectionLabels.contactHeading,100);$("contactHeading").hidden=!$("contactHeading").textContent;
     const announcement2=published.announcement2||{};
-    $("announcement2").hidden=false;
-    $("announcement2Title").textContent=cleanPublicText(sectionLabels.announcement2Heading,100)||cleanPublicText(announcement2.title,100)||"ANNOUNCEMENT 2";
-    $("announcement2Message").textContent=cleanPublicText(announcement2.message,1500);
+    $("announcement2").hidden=!(announcement2.active&&((sectionLabels.announcement2Heading||"").trim()||(announcement2.message||"").trim()));
+    $("announcement2Title").textContent=cleanPublicText(sectionLabels.announcement2Heading,100);$("announcement2Title").hidden=!$("announcement2Title").textContent;
+    $("announcement2Message").textContent=cleanPublicText(announcement2.message,1500);$("announcement2Message").hidden=!$("announcement2Message").textContent;
     const customBlock=published.customBlock||{};
     $("customContentBlock").hidden=!(customBlock.active&&((customBlock.title||"").trim()||(customBlock.message||"").trim()));
     $("customContentTitle").textContent=cleanPublicText(customBlock.title,100);
