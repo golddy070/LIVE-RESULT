@@ -144,7 +144,7 @@ function formatChartDate(date){return String(date.getDate()).padStart(2,"0")+"-"
 function renderChartDay(record){
  if(!record)return '<td class="chart-empty"></td>';
  const date=chartDateObject(record.date),dateLabel=formatChartDate(date);
- if(isHolidayValue(record.value))return '<td><div class="chart-day"><small>'+dateLabel+'</small><div class="holiday-star chart-holiday-star">★</div></div></td>';
+ if(isHolidayValue(record.value))return '<td><div class="chart-day chart-holiday-day"><small>'+dateLabel+'</small><div class="holiday-star chart-holiday-star">★</div></div></td>';
  const p=chartParts(record.value);
  if(!p.open&&!p.jodi&&!p.close)return '<td><div class="chart-day"><small>'+dateLabel+'</small><span class="chart-raw">'+cleanPublicText(record.value,35)+'</span></div></td>';
  if(chartViewMode==="jodi")return '<td><div class="chart-day"><small>'+dateLabel+'</small><div class="chart-jodi-only '+(isRedJodi(p.jodi)?"result-red":"")+'">'+(p.jodi||"—")+'</div></div></td>';
@@ -259,6 +259,20 @@ async function loadPublishedLiveResult(){
     $("announcement").hidden=!(announcement.active&&announcement.message);
     $("announcementTitle").textContent=cleanPublicText(announcement.title,100)||"ANNOUNCEMENT";
     $("announcementMessage").textContent=cleanPublicText(announcement.message,1000);
+    const announcement2=published.announcement2||{};
+    $("announcement2").hidden=!(announcement2.active&&announcement2.message);
+    $("announcement2Title").textContent=cleanPublicText(announcement2.title,100)||"ANNOUNCEMENT";
+    $("announcement2Message").textContent=cleanPublicText(announcement2.message,1500);
+    const blogPosts=Array.isArray(published.blogPosts)?published.blogPosts.filter(p=>p&&p.published!==false):[];
+    const blogList=$("blogList");
+    blogList.replaceChildren();
+    if(!blogPosts.length){const empty=document.createElement("p");empty.className="empty-copy";empty.textContent="No blog posts published yet.";blogList.appendChild(empty);}
+    else blogPosts.slice().sort((a,b)=>String(b.updatedAt||b.createdAt||"").localeCompare(String(a.updatedAt||a.createdAt||""))).forEach(post=>{
+      const article=document.createElement("article"),heading=document.createElement("h3"),body=document.createElement("p");
+      heading.textContent=cleanPublicText(post.title,120)||"BLOG";
+      body.textContent=cleanPublicText(post.content,5000);
+      article.append(heading,body);blogList.appendChild(article);
+    });
     renderMarkets();
   }catch(error){console.warn("LIVE RESULT cloud sync:",error.message);}
 }
