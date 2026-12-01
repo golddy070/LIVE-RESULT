@@ -25,9 +25,10 @@ function renderHistory(){
  const years=[...new Set(valid.map(r=>r.date.slice(0,4)))].sort().reverse();
  const year=years.includes(yearEl.value)?yearEl.value:today.slice(0,4);
  yearEl.innerHTML=[...new Set([...years,year])].sort().reverse().map(y=>`<option value="${y}">${y}</option>`).join("");yearEl.value=year;
- const months=[...new Set(valid.filter(r=>r.date.slice(0,4)===year).map(r=>r.date.slice(5,7)))];if(year===today.slice(0,4))months.push(today.slice(5,7));
- const month=months.includes(monthEl.value)?monthEl.value:(months.sort().at(-1)||today.slice(5,7));
- monthEl.innerHTML=[...new Set(months)].sort().map(v=>`<option value="${v}">${new Date(Number(year),Number(v)-1,1).toLocaleString("en-IN",{month:"long"})}</option>`).join("");monthEl.value=month;
+ const monthOptions=Array.from({length:12},(_,i)=>String(i+1).padStart(2,"0"));
+ const existingMonths=valid.filter(r=>r.date.slice(0,4)===year).map(r=>r.date.slice(5,7)).sort();
+ const month=monthOptions.includes(monthEl.value)?monthEl.value:(year===today.slice(0,4)?today.slice(5,7):(existingMonths.at(-1)||"12"));
+ monthEl.innerHTML=monthOptions.map(v=>`<option value="${v}">${new Date(Number(year),Number(v)-1,1).toLocaleString("en-IN",{month:"long"})}</option>`).join("");monthEl.value=month;
  const count=new Date(Number(year),Number(month),0).getDate(),weekSet=new Set();
  for(let n=1;n<=count;n++){const iso=year+"-"+month+"-"+String(n).padStart(2,"0");weekSet.add(weekStartForISO(iso));}
  const weeks=[...weekSet].sort().reverse(),week=weeks.includes(weekEl.value)?weekEl.value:(weeks.find(w=>w<=today)||weeks[0]||"");
