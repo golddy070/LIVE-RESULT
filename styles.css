@@ -1246,3 +1246,5 @@ body.dark .page-shell>.section-block .section-heading h2{color:#ffd1df}
 body.dark #customContentBlock.custom-content-block{background:linear-gradient(180deg,#332b36 0%,#292538 100%);border-color:#b94b78;color:#ffd1df}
 body.dark #customContentBlock h2{color:#ffd1df}
 body.dark #customContentBlock p{color:#e0d7df}
+
+#customContentBlock[hidden]{display:none!important}
