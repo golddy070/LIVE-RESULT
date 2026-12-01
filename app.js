@@ -58,7 +58,7 @@ function renderMarkets(){
     const days=Number(m.daysPerWeek)===6?6:7;
     const open=formatMarketClock(m.openTime),close=formatMarketClock(m.closeTime);
     const timeLabel=open&&close?open+" - "+close:"";
-    return '<article class="market"><div class="market-name-row"><h3>'+cleanPublicText(m.name,50)+'</h3><span class="market-days">'+days+' DAYS</span></div>'+
+    return '<article class="market"><div class="market-name-row"><h3>'+cleanPublicText(m.name,50)+'</h3><span class="market-days live-stars" role="img" aria-label="Live rating">★★★★★</span></div>'+
       '<div class="result-number">'+renderMainResult(m.result)+'</div>'+
       (timeLabel?'<p class="market-time">'+timeLabel+'</p>':"")+
       '<div class="market-actions"><button class="market-action-button chart-action-jodi" type="button" data-chart="'+i+'" data-chart-mode="jodi">'+labels.jodi+'</button><button class="market-action-button chart-action-panel" type="button" data-chart="'+i+'" data-chart-mode="panel">'+labels.panel+'</button></div></article>';
@@ -249,6 +249,12 @@ async function loadPublishedLiveResult(){
     if(bannerImage){const img=document.createElement("img");img.className="top-banner-photo";img.src=bannerImage;img.alt="Site banner";bannerContent.appendChild(img);}
     if(bannerText){const p=document.createElement("p");p.className="top-banner-description";p.textContent=bannerText;bannerContent.appendChild(p);}
     bannerEl.hidden=!(bannerText||bannerImage);
+    const cartoon=published.cartoon||{};
+    const cartoonImage=typeof cartoon.imageData==="string"&&/^data:image\/(?:jpeg|png|webp);base64,/.test(cartoon.imageData)?cartoon.imageData:"";
+    const cartoonBox=$("cartoonPlaceholder");
+    cartoonBox.replaceChildren();
+    if(cartoonImage){const img=document.createElement("img");img.className="cartoon-uploaded-image";img.src=cartoonImage;img.alt="Admin uploaded cartoon";cartoonBox.appendChild(img);}
+    else cartoonBox.textContent="Admin-uploaded cartoon image will appear here.";
     const announcement=published.announcement||{};
     $("announcement").hidden=!(announcement.active&&announcement.message);
     $("announcementTitle").textContent=cleanPublicText(announcement.title,100)||"ANNOUNCEMENT";
