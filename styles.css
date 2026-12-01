@@ -1177,3 +1177,52 @@ body.dark #announcement2 p{color:#e0d7df}
 }
 body.dark .page-shell>.section-block .section-heading h1,
 body.dark .page-shell>.section-block .section-heading h2{color:#ffd1df}
+
+
+/* Hero market card refinement: give the title its own full-width centre line.
+   Lift the animated five-star tag to the upper-right so it never crowds the name. */
+.markets .market{
+  padding:17px 13px 14px;
+}
+.markets .market-name-row{
+  position:relative;
+  display:flex;
+  width:100%;
+  min-height:54px;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  padding:8px 4px 5px;
+}
+.markets .market-name-row h3{
+  display:block;
+  width:100%;
+  max-width:100%;
+  margin:0;
+  padding:0 2px;
+  text-align:center;
+  font-size:clamp(24px,6vw,30px);
+  font-weight:1000;
+  line-height:1.12;
+  letter-spacing:.45px;
+  overflow-wrap:anywhere;
+}
+.markets .market-name-row .market-days.live-stars{
+  position:absolute;
+  z-index:1;
+  top:1px;
+  right:0;
+  min-height:0;
+  margin:0;
+  padding:2px 4px;
+  font-size:10px;
+  line-height:1;
+  letter-spacing:.5px;
+  transform:none;
+}
+@media(max-width:380px){
+  .markets .market{padding:16px 10px 13px}
+  .markets .market-name-row{min-height:52px;padding:9px 3px 4px}
+  .markets .market-name-row h3{font-size:clamp(22px,6.3vw,26px)}
+  .markets .market-name-row .market-days.live-stars{top:0;font-size:9px}
+}
