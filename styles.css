@@ -1354,3 +1354,87 @@ body.dark .top-banner-slot{
   background:linear-gradient(180deg,#332b36 0%,#292538 100%);
   border-color:#b94b78;
 }
+
+
+/* Stable page paint and responsive header correction. Keep the peach hero colour
+   as the page canvas; avoid the animated masked frame that can flicker on mobile. */
+html,body{min-height:100%;background:linear-gradient(180deg,#FFD8A8 0%,#FFC47E 100%)!important}
+body{background:linear-gradient(180deg,#FFD8A8 0%,#FFC47E 100%)!important}
+.page-shell{
+  width:min(520px,calc(100% - 20px))!important;
+  max-width:520px!important;
+  margin:10px auto 0!important;
+  padding:0 0 14px!important;
+  min-height:100vh;
+  background:linear-gradient(180deg,#FFD8A8 0%,#FFC47E 100%)!important;
+  border:1.5px solid #D81B60!important;
+  border-radius:14px 14px 0 0!important;
+  box-shadow:0 0 16px rgba(122,28,40,.12)!important;
+}
+.page-shell::before{display:none!important;content:none!important}
+.page-shell>.section-block,
+.page-shell>.announcement,
+.site-header{
+  background:linear-gradient(180deg,#FFD8A8 0%,#FFC47E 100%)!important;
+}
+.page-shell>.section-block{border-color:#D81B60!important}
+.site-header{
+  position:relative!important;
+  top:auto!important;
+  display:flex!important;
+  flex-direction:row!important;
+  justify-content:space-between!important;
+  align-items:center!important;
+  flex-wrap:wrap!important;
+  gap:8px 10px!important;
+  min-height:58px!important;
+  padding:9px 10px!important;
+  background:linear-gradient(180deg,#FFD8A8 0%,#FFC47E 100%)!important;
+}
+.brand-wrap{flex:1 1 auto;min-width:0;text-align:left}
+.brand{font-size:clamp(21px,5.5vw,29px)!important;white-space:nowrap}
+.header-controls{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;gap:7px!important}
+.site-header .language-control select{
+  min-height:34px!important;
+  padding:6px 9px!important;
+  border:1.5px solid #7A1C1C!important;
+  border-radius:8px!important;
+  background:linear-gradient(135deg,#8E0E28 0%,#D81B60 100%)!important;
+  color:#fff!important;
+  font-size:12px!important;
+  font-weight:900!important;
+  box-shadow:0 2px 7px rgba(122,28,40,.18)!important;
+  color-scheme:light;
+}
+.site-header .language-control select option{background:#fff;color:#7A1C1C}
+.blog-section .section-heading{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  text-align:center!important;
+  margin:0 auto 12px!important;
+}
+.blog-section .section-heading h2{
+  order:0;
+  width:100%;
+  margin:0 auto 7px!important;
+  text-align:center!important;
+}
+.blog-section .section-heading .eyebrow{order:1}
+.blog-list h3{width:100%;text-align:center!important;margin:0 auto 7px!important}
+body.dark,body.dark .page-shell,body.dark .site-header,
+body.dark .page-shell>.section-block,body.dark .page-shell>.announcement{
+  background:linear-gradient(180deg,#332b36 0%,#292538 100%)!important;
+}
+body.dark{background:#292538!important}
+body.dark .page-shell{border-color:#b94b78!important}
+@media(max-width:390px){
+  .site-header{flex-direction:column!important;justify-content:center!important;gap:7px!important;padding:8px 8px 10px!important}
+  .brand-wrap{flex:0 0 auto;width:100%;text-align:center!important}
+  .brand{font-size:clamp(23px,7vw,29px)!important}
+  .header-controls{width:100%;justify-content:center!important}
+}
+@media(min-width:650px){
+  .page-shell{width:min(520px,calc(100% - 24px))!important;max-width:520px!important}
+}
