@@ -15,26 +15,31 @@ function renderPicks(){ setHTML("marketPicks",state.markets.map(m=>'<button type
 function weekStartForISO(iso){const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function currentFilteredHistory(){
  const m=state.markets.find(x=>x.id===selectedMarketId);if(!m)return [];
- const year=$("chartYear").value,month=$("chartMonth").value,week=$("chartWeek").value;
- return m.chartHistory.filter(r=>(!year||r.date.slice(0,4)===year)&&(!month||r.date.slice(5,7)===month)&&(!week||weekStartForISO(r.date)===week)).slice().sort((a,b)=>b.date.localeCompare(a.date));
+ const week=$("chartWeek").value;
+ return m.chartHistory.filter(r=>!week||weekStartForISO(r.date)===week).slice().sort((x,y)=>x.date.localeCompare(y.date));
 }
 function renderHistory(){
  const m=state.markets.find(x=>x.id===selectedMarketId);if(!m)return;
  const valid=m.chartHistory.filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.date||""));
+ const yearEl=$("chartYear"),monthEl=$("chartMonth"),weekEl=$("chartWeek"),today=indiaDate();
  const years=[...new Set(valid.map(r=>r.date.slice(0,4)))].sort().reverse();
- const yearEl=$("chartYear"),monthEl=$("chartMonth"),weekEl=$("chartWeek");
- const oldYear=yearEl.value,oldMonth=monthEl.value,oldWeek=weekEl.value;
- const year=years.includes(oldYear)?oldYear:(years[0]||String(new Date().getFullYear()));
- yearEl.innerHTML=years.map(y=>'<option value="'+y+'">'+y+'</option>').join("")||'<option value="'+year+'">'+year+'</option>';yearEl.value=year;
- const months=[...new Set(valid.filter(r=>r.date.slice(0,4)===year).map(r=>r.date.slice(5,7)))].sort();
- const month=months.includes(oldMonth)?oldMonth:(months[months.length-1]||String(new Date().getMonth()+1).padStart(2,"0"));
- monthEl.innerHTML=months.map(v=>'<option value="'+v+'">'+new Date(Number(year),Number(v)-1,1).toLocaleString("en-IN",{month:"long"})+'</option>').join("")||'<option value="'+month+'">No month data</option>';monthEl.value=month;
- const weeks=[...new Set(valid.filter(r=>r.date.slice(0,4)===year&&r.date.slice(5,7)===month).map(r=>weekStartForISO(r.date)))].sort().reverse();
- const week=weeks.includes(oldWeek)?oldWeek:(weeks[0]||"");
- weekEl.innerHTML=weeks.map(w=>{const d=new Date(w+"T12:00:00"),last=new Date(d);last.setDate(d.getDate()+6);return '<option value="'+w+'">'+d.toLocaleDateString("en-GB")+' To '+last.toLocaleDateString("en-GB")+'</option>';}).join("")||'<option value="">No weeks available</option>';weekEl.value=week;
- const records=currentFilteredHistory();
- const html=records.length?records.map((r,i)=>'<div class="chart-entry"><label class="field">Date<input type="date" data-chart-index="'+i+'" data-chart-key="date" value="'+safe(r.date)+'"></label><label class="field">Chart details<input data-chart-index="'+i+'" data-chart-key="value" value="'+safe(r.value)+'" placeholder="123-22-480 or HOLIDAY"></label><button type="button" class="admin-btn danger" data-delete-chart="'+i+'">Delete</button><label class="field" style="grid-column:1/-1">Notes<textarea data-chart-index="'+i+'" data-chart-key="notes" rows="2">'+safe(r.notes||"")+'</textarea></label></div>').join(""):'<p class="empty-note">No chart history in this week. Add a date/result above. Enter HOLIDAY, ***, ### or BAND to show a red star.</p>';
- setHTML("chartHistoryList",html);
+ const year=years.includes(yearEl.value)?yearEl.value:today.slice(0,4);
+ yearEl.innerHTML=[...new Set([...years,year])].sort().reverse().map(y=>`<option value="${y}">${y}</option>`).join("");yearEl.value=year;
+ const months=[...new Set(valid.filter(r=>r.date.slice(0,4)===year).map(r=>r.date.slice(5,7)))];if(year===today.slice(0,4))months.push(today.slice(5,7));
+ const month=months.includes(monthEl.value)?monthEl.value:(months.sort().at(-1)||today.slice(5,7));
+ monthEl.innerHTML=[...new Set(months)].sort().map(v=>`<option value="${v}">${new Date(Number(year),Number(v)-1,1).toLocaleString("en-IN",{month:"long"})}</option>`).join("");monthEl.value=month;
+ const count=new Date(Number(year),Number(month),0).getDate(),weekSet=new Set();
+ for(let n=1;n<=count;n++){const iso=year+"-"+month+"-"+String(n).padStart(2,"0");weekSet.add(weekStartForISO(iso));}
+ const weeks=[...weekSet].sort().reverse(),week=weeks.includes(weekEl.value)?weekEl.value:(weeks.find(w=>w<=today)||weeks[0]||"");
+ weekEl.innerHTML=weeks.map(w=>{const d=new Date(w+"T12:00:00"),last=new Date(d);last.setDate(d.getDate()+(m.daysPerWeek===6?5:6));return `<option value="${w}">${d.toLocaleDateString("en-GB")} To ${last.toLocaleDateString("en-GB")}</option>`;}).join("");weekEl.value=week;
+ const days=m.daysPerWeek===6?6:7,base=new Date((week||today)+"T12:00:00"),records=new Map(m.chartHistory.map(r=>[r.date,r]));
+ const rows=Array.from({length:days},(_,i)=>{const d=new Date(base);d.setDate(base.getDate()+i);const iso=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),r=records.get(iso)||{};return `<div class="week-chart-row"><strong>${d.toLocaleDateString("en-IN",{weekday:"short",day:"2-digit",month:"short"})}</strong><input class="week-chart-input" data-week-date="${iso}" data-week-key="value" value="${safe(r.value||"")}" placeholder="Result / HOLIDAY"><input class="week-chart-input week-notes" data-week-date="${iso}" data-week-key="notes" value="${safe(r.notes||"")}" placeholder="Notes (optional)"></div>`;}).join("");
+ setHTML("chartHistoryList",`<div class="week-chart-editor"><div class="week-chart-head"><strong>DAY / DATE</strong><strong>CHART RESULT</strong><strong>NOTES</strong></div>${rows}</div><p class="admin-note">Edit all ${days} days, then press the single Save &amp; Publish Changes button. Empty days stay empty.</p>`);
+}
+function captureWeekEditor(){
+ const m=state.markets.find(x=>x.id===selectedMarketId);if(!m)return;const drafts=new Map();
+ document.querySelectorAll(".week-chart-input").forEach(el=>{const row=drafts.get(el.dataset.weekDate)||{date:el.dataset.weekDate,value:"",notes:""};row[el.dataset.weekKey]=el.value.trim();drafts.set(el.dataset.weekDate,row);});
+ for(const [date,row] of drafts){const i=m.chartHistory.findIndex(r=>r.date===date);if(!row.value&&!row.notes){if(i>=0)m.chartHistory.splice(i,1);}else if(i>=0)m.chartHistory[i]={...m.chartHistory[i],...row};else m.chartHistory.push(row);}
 }
 function renderSlides(){const html=state.slides.length?state.slides.slice().sort((a,b)=>b.date.localeCompare(a.date)).map((s,i)=>'<div class="chart-entry"><div><strong>'+safe(s.marketName||state.markets.find(m=>m.id===s.marketId)?.name||"MARKET")+'</strong><br><small>'+safe(s.date)+'</small></div><button type="button" class="admin-btn secondary" data-edit-slide="'+i+'">Edit</button><button type="button" class="admin-btn danger" data-delete-slide="'+i+'">Delete</button></div>').join(""):'<p class="empty-note">No slides saved yet.</p>';setHTML("savedSlidesList",html);}
 function selectMarket(id){selectedMarketId=id;const m=state.markets.find(x=>x.id===id);$("marketDetail").hidden=!m;$("noMarketSelected").hidden=!!m;if(!m)return;$("selectedMarketTitle").textContent=m.name+" — Details";$("marketName").value=m.name;$("marketResult").value=m.result||"";$("resultDate").value=indiaDate();$("marketOpen").value=m.openTime||"";$("marketClose").value=m.closeTime||"";$("marketDaysPerWeek").value=String(m.daysPerWeek===6?6:7);$("marketActive").checked=m.active!==false;renderHistory();renderPicks();}
@@ -50,7 +55,7 @@ function syncResultChart(m){
  if(existing>=0)m.chartHistory[existing]={...m.chartHistory[existing],...record};else m.chartHistory.push(record);
 }
 function captureMarket(){const m=state.markets.find(x=>x.id===selectedMarketId);if(!m)return;m.name=$("marketName").value.trim()||m.name;m.result=$("marketResult").value.trim()||"—";m.openTime=$("marketOpen").value||m.openTime;m.closeTime=$("marketClose").value||m.closeTime;m.daysPerWeek=Number($("marketDaysPerWeek").value)===6?6:7;m.active=$("marketActive").checked;syncResultChart(m);}
-async function publish(){try{captureMarket();state.topBanner={description:$("topBannerDescription").value.trim(),imageData:state.topBanner.imageData||""};state.announcement={active:$("announcementActive").checked,title:$("announcementTitle").value.trim()||"ANNOUNCEMENT",message:$("announcementMessage").value.trim()};status("Saving to Supabase…");const {error}=await sb.from("live_result_data").upsert({id:1,data:state,updated_at:new Date().toISOString()},{onConflict:"id"});if(error)throw error;status("Published successfully. Checking saved data…");const check=await sb.from("live_result_data").select("updated_at").eq("id",1).single();if(check.error)throw check.error;status("Published successfully at "+new Date(check.data.updated_at).toLocaleTimeString("en-IN"));renderPicks();renderSlides();}catch(e){status("Publish failed: "+e.message);}}
+async function publish(){try{captureWeekEditor();captureMarket();state.topBanner={description:$("topBannerDescription").value.trim(),imageData:state.topBanner.imageData||""};state.announcement={active:$("announcementActive").checked,title:$("announcementTitle").value.trim()||"ANNOUNCEMENT",message:$("announcementMessage").value.trim()};status("Saving to Supabase…");const {error}=await sb.from("live_result_data").upsert({id:1,data:state,updated_at:new Date().toISOString()},{onConflict:"id"});if(error)throw error;status("Published successfully. Checking saved data…");const check=await sb.from("live_result_data").select("updated_at").eq("id",1).single();if(check.error)throw check.error;status("Published successfully at "+new Date(check.data.updated_at).toLocaleTimeString("en-IN"));renderPicks();renderSlides();}catch(e){status("Publish failed: "+e.message);}}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginMessage").textContent="Signing in…";const {data,error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){$("loginMessage").textContent=error.message;return;}if(data.user?.email?.toLowerCase()!==ADMIN_EMAIL){await sb.auth.signOut();$("loginMessage").textContent="This account is not authorized.";return;}await showDashboard(data.user);});
 async function showDashboard(user){$("loginCard").hidden=true;$("dashboard").hidden=false;$("signedInAs").textContent="Signed in as "+user.email;try{await loadState();status("Connected to Supabase.");}catch(e){status("Could not load data: "+e.message);}}
 $("logout").addEventListener("click",async()=>{await sb.auth.signOut();$("dashboard").hidden=true;$("loginCard").hidden=false;$("password").value="";});
