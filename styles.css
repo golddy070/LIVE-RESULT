@@ -1227,3 +1227,22 @@ body.dark .page-shell>.section-block .section-heading h2{color:#ffd1df}
   .markets .market-name-row h3{font-size:clamp(22px,6.3vw,26px)}
   .markets .market-name-row .market-days.live-stars{top:0;font-size:9px}
 }
+
+
+/* Custom block inherits the exact Announcement 2 theme treatment. */
+#customContentBlock.custom-content-block{
+  display:block;
+  margin:10px 6px 14px;
+  padding:18px 14px;
+  border:1.5px solid #D81B60;
+  border-radius:13px;
+  background:linear-gradient(180deg,#FFD8A8 0%,#FFC47E 100%);
+  color:#7A1C1C;
+  box-shadow:0 3px 10px rgba(122,28,28,.09);
+  text-align:center;
+}
+#customContentBlock h2{margin:4px 0 7px;color:#7A1C1C;font-size:clamp(20px,5vw,25px);font-weight:950;line-height:1.15;letter-spacing:.55px;text-align:center}
+#customContentBlock p{min-height:0;margin:0;color:#5E4034;line-height:1.5;text-align:center;white-space:pre-wrap}
+body.dark #customContentBlock.custom-content-block{background:linear-gradient(180deg,#332b36 0%,#292538 100%);border-color:#b94b78;color:#ffd1df}
+body.dark #customContentBlock h2{color:#ffd1df}
+body.dark #customContentBlock p{color:#e0d7df}
