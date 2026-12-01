@@ -39,9 +39,9 @@ function renderScheduledContent(){
   $("slidesTrack").innerHTML=slides.map(m=>`<article class="market-slide"><h3 class="slide-market-name">${cleanPublicText(m.name,50)}</h3></article>`).join("");
 }
 const translations={
- en:{live:"LIVE UPDATE",results:"ALL MARKET RESULTS",fun:"FUN ZONE",funDesc:"Spin the wheels for entertainment only. These games are not connected to market results.",single:"SINGLE DIGIT ROULETTE",double:"DOUBLE DIGIT ROULETTE",tap:"Tap the wheel to spin",chart:"CHART",jodi:"JODI",panel:"PANEL",cartoon:"CARTOON",blogs:"BLOGS / COMMUNITY",contact:"CONTACT"},
- hi:{live:"लाइव अपडेट",results:"सभी बाजार के परिणाम",fun:"मनोरंजन क्षेत्र",funDesc:"केवल मनोरंजन के लिए पहिया घुमाएं। ये खेल बाजार के परिणामों से जुड़े नहीं हैं।",single:"एक अंक रूलेट",double:"दो अंक रूलेट",tap:"घुमाने के लिए पहिये को छुएं",chart:"चार्ट",jodi:"जोड़ी",panel:"पैनल",cartoon:"कार्टून",blogs:"ब्लॉग / समुदाय",contact:"संपर्क"},
- mr:{live:"लाईव्ह अपडेट",results:"सर्व बाजार निकाल",fun:"मनोरंजन विभाग",funDesc:"फक्त मनोरंजनासाठी चाक फिरवा. हे खेळ बाजार निकालांशी जोडलेले नाहीत.",single:"एक अंकी रूलेट",double:"दोन अंकी रूलेट",tap:"फिरवण्यासाठी चाकाला स्पर्श करा",chart:"चार्ट",jodi:"जोडी",panel:"पॅनल",cartoon:"कार्टून",blogs:"ब्लॉग / समुदाय",contact:"संपर्क"}
+ en:{live:"LIVE UPDATE",results:"ALL MARKET RESULTS",fun:"FUN ZONE",funDesc:"Spin the wheels for entertainment only. These games are not connected to market results.",single:"SINGLE DIGIT ROULETTE",double:"DOUBLE DIGIT ROULETTE",tap:"TAP TO SPIN",chart:"CHART",jodi:"JODI",panel:"PANEL",cartoon:"CARTOON",blogs:"BLOGS / COMMUNITY",contact:"CONTACT"},
+ hi:{live:"लाइव अपडेट",results:"सभी बाजार के परिणाम",fun:"मनोरंजन क्षेत्र",funDesc:"केवल मनोरंजन के लिए पहिया घुमाएं। ये खेल बाजार के परिणामों से जुड़े नहीं हैं।",single:"एक अंक रूलेट",double:"दो अंक रूलेट",tap:"TAP TO SPIN",chart:"चार्ट",jodi:"जोड़ी",panel:"पैनल",cartoon:"कार्टून",blogs:"ब्लॉग / समुदाय",contact:"संपर्क"},
+ mr:{live:"लाईव्ह अपडेट",results:"सर्व बाजार निकाल",fun:"मनोरंजन विभाग",funDesc:"फक्त मनोरंजनासाठी चाक फिरवा. हे खेळ बाजार निकालांशी जोडलेले नाहीत.",single:"एक अंकी रूलेट",double:"दोन अंकी रूलेट",tap:"TAP TO SPIN",chart:"चार्ट",jodi:"जोडी",panel:"पॅनल",cartoon:"कार्टून",blogs:"ब्लॉग / समुदाय",contact:"संपर्क"}
 };
 const $=id=>document.getElementById(id);
 let toastTimer;
@@ -71,7 +71,7 @@ function setLanguage(lang){
   const t=translations[lang]||translations.en;
   $("liveHeading").textContent=t.live;$("resultsHeading").textContent=t.results;$("funHeading").textContent=t.fun;
   $("funDescription").textContent=t.funDesc;$("singleHeading").textContent=t.single;$("doubleHeading").textContent=t.double;
-  $("singleHint").textContent=t.tap+" · 0–9";$("doubleHint").textContent=t.tap+" · 00–99";
+  $("singleHint").textContent=t.tap;$("doubleHint").textContent=t.tap;
   $("cartoonHeading").textContent=t.cartoon;
   document.querySelectorAll(".chart-action-jodi").forEach(b=>b.textContent=t.jodi);document.querySelectorAll(".chart-action-panel").forEach(b=>b.textContent=t.panel);
 }
