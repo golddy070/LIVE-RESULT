@@ -267,6 +267,8 @@ async function loadPublishedLiveResult(){
     $("blogHeading").textContent=publicLabel(sectionLabels.blogHeading,"BLOGS / COMMUNITY");$("blogHeading").hidden=!$("blogHeading").textContent;$("blogHeading").parentElement.hidden=!($("blogHeading").textContent||$("blogEyebrow").textContent);
     $("contactEyebrow").textContent=publicLabel(sectionLabels.contactEyebrow,"STAY CONNECTED");$("contactEyebrow").hidden=!$("contactEyebrow").textContent;
     $("contactHeading").textContent=publicLabel(sectionLabels.contactHeading,"CONTACT");$("contactHeading").hidden=!$("contactHeading").textContent;$("contactHeading").parentElement.hidden=!($("contactHeading").textContent||$("contactEyebrow").textContent);
+    const socialLinks=published.socialLinks||{};
+    document.querySelectorAll("[data-social]").forEach(link=>{const platform=link.dataset.social;const raw=String(socialLinks[platform]||"").trim();let safeUrl="";try{const parsed=new URL(raw);if(parsed.protocol==="https:"||parsed.protocol==="http:")safeUrl=parsed.href;}catch(e){}link.hidden=!safeUrl;link.href=safeUrl||"#";link.target="_blank";link.rel="noopener noreferrer";});
     const announcement2=published.announcement2||{};
     const announcement2Heading=publicLabel(sectionLabels.announcement2Heading,"ANNOUNCEMENT 2");
     $("announcement2").hidden=!(announcement2.active&&(announcement2Heading||(announcement2.message||"").trim()));
