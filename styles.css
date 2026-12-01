@@ -1255,3 +1255,102 @@ body.dark #customContentBlock p{color:#e0d7df}
 
 /* Apply the saved dark theme before the full stylesheet and page content paint. */
 html.dark-preload,html.dark-preload body{background:#101827!important;color:#f7f9ff!important}
+
+
+/* Contact refresh: one clean row of current platform logos. */
+.social-links{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  width:min(100%,430px);
+  margin:16px auto 0;
+}
+.social-links a{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:72px;
+  padding:8px 3px;
+  border:1px solid rgba(216,27,96,.24);
+  border-radius:13px;
+  background:rgba(255,255,255,.64);
+  color:#542b32;
+  text-decoration:none;
+  font-size:11px;
+  font-weight:850;
+  box-shadow:0 3px 10px rgba(90,35,50,.06);
+}
+.social-links a[hidden]{display:none!important}
+.social-logo{display:block;width:32px;height:32px;flex:0 0 32px}
+.social-links a:focus-visible{outline:3px solid #7b61ff;outline-offset:3px}
+body.dark .social-links a{background:#1c2b42;border-color:#b94b78;color:#fff}
+.contact-links{display:flex;flex-direction:row;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.contact-links[hidden]{display:none!important}
+.contact-link[hidden]{display:none!important}
+@media(max-width:360px){.social-links{gap:6px}.social-links a{min-height:66px;font-size:10px}.social-logo{width:29px;height:29px;flex-basis:29px}}
+
+/* Match holiday cells to the compact height of neighbouring chart result cells. */
+.chart-fullscreen .chart-day.chart-holiday-day{
+  box-sizing:border-box;
+  height:66px!important;
+  min-height:66px!important;
+  max-height:66px;
+  padding:3px 0;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
+  overflow:hidden;
+}
+.chart-fullscreen .chart-holiday-day .chart-holiday-star{
+  flex:1 1 auto;
+  min-height:0;
+  height:auto;
+  padding:0;
+  font-size:21px;
+  line-height:1;
+}
+@media(max-width:380px){
+  .chart-fullscreen .chart-day.chart-holiday-day{
+    height:60px!important;
+    min-height:60px!important;
+    max-height:60px;
+  }
+  .chart-fullscreen .chart-holiday-day .chart-holiday-star{font-size:19px}
+}
+
+/* Critical first-paint layout: keep the site's frame and section borders visible
+   while the external stylesheet and published Supabase content initialize. */
+html,body{min-height:100%;background:#fff}
+body{background:#fff;color:#111827}
+body.dark{background:#101827;color:#f7f9ff}
+.page-shell{width:min(900px,100%);margin:0 auto;padding:10px 16px 32px}
+.page-shell>.section-block{
+  position:relative;
+  border:1.5px solid #D81B60;
+  border-radius:18px;
+  background:linear-gradient(180deg,#FFD8A8 0%,#FFC47E 100%);
+}
+.site-header{
+  background:linear-gradient(180deg,#FFD8A8 0%,#FFC47E 100%);
+  border-bottom:2px solid #D81B60;
+}
+.top-banner-slot{
+  box-sizing:border-box;
+  min-height:5cm;
+  border:1.5px solid #D81B60;
+  border-radius:13px;
+  background:linear-gradient(180deg,#FFD8A8 0%,#FFC47E 100%);
+}
+body.dark .page-shell>.section-block,
+body.dark .site-header,
+body.dark .top-banner-slot{
+  background:linear-gradient(180deg,#332b36 0%,#292538 100%);
+  border-color:#b94b78;
+}
