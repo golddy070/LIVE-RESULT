@@ -71,7 +71,7 @@ function setLanguage(lang){
   $("liveHeading").textContent=t.live;$("resultsHeading").textContent=t.results;$("funHeading").textContent=t.fun;
   $("funDescription").textContent=t.funDesc;$("singleHeading").textContent=t.single;$("doubleHeading").textContent=t.double;
   $("singleHint").textContent=t.tap+" · 0–9";$("doubleHint").textContent=t.tap+" · 00–99";
-  $("cartoonHeading").textContent=t.cartoon;$("blogHeading").textContent=t.blogs;$("contactHeading").textContent=t.contact;
+  $("cartoonHeading").textContent=t.cartoon;
   document.querySelectorAll(".chart-action-jodi").forEach(b=>b.textContent=t.jodi);document.querySelectorAll(".chart-action-panel").forEach(b=>b.textContent=t.panel);
 }
 function drawWheel(canvas,count){
