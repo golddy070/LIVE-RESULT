@@ -1101,3 +1101,79 @@ body.dark .slide-pair-row strong{color:#ffd1df}
 .chart-day.chart-holiday-day{display:flex;flex-direction:column;box-sizing:border-box}
 .chart-holiday-day .chart-holiday-star{display:grid;place-items:center;flex:1;min-height:58px;padding:0;font-size:34px;line-height:1}
 .announcement-secondary{margin-top:24px}
+
+
+/* Final refinement: keep Announcement 2 permanently visible and on the same
+   peach-and-maroon poster theme as the site header and main section panels. */
+#announcement2.announcement-secondary{
+  display:block;
+  margin:10px 6px 14px;
+  padding:18px 14px;
+  border:1.5px solid #D81B60;
+  border-radius:13px;
+  background:linear-gradient(180deg,#FFD8A8 0%,#FFC47E 100%);
+  color:#7A1C1C;
+  box-shadow:0 3px 10px rgba(122,28,28,.09);
+  text-align:center;
+}
+#announcement2 .announcement-icon{color:#7A1C1C}
+#announcement2 h2{
+  margin:4px 0 7px;
+  color:#7A1C1C;
+  font-size:clamp(20px,5vw,25px);
+  font-weight:950;
+  line-height:1.15;
+  letter-spacing:.55px;
+  text-align:center;
+}
+#announcement2 p{min-height:0;margin:0;color:#5E4034;line-height:1.5;text-align:center}
+body.dark #announcement2.announcement-secondary{
+  background:linear-gradient(180deg,#332b36 0%,#292538 100%);
+  border-color:#b94b78;
+  color:#ffd1df;
+}
+body.dark #announcement2 h2,body.dark #announcement2 .announcement-icon{color:#ffd1df}
+body.dark #announcement2 p{color:#e0d7df}
+
+/* One shared heading grid: all homepage section titles use the same
+   centered alignment, width, scale and vertical rhythm. */
+.page-shell>.section-block .section-heading{
+  width:100%;
+  max-width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  margin:0 auto 15px;
+}
+.page-shell>.section-block .section-heading .eyebrow,
+.page-shell>.section-block .section-heading h1,
+.page-shell>.section-block .section-heading h2,
+.page-shell>.section-block .section-heading h3,
+.page-shell>.section-block .section-heading p{
+  width:100%;
+  max-width:100%;
+  margin-left:auto;
+  margin-right:auto;
+  text-align:center;
+}
+.page-shell>.section-block .section-heading h1,
+.page-shell>.section-block .section-heading h2{
+  margin-top:5px;
+  margin-bottom:9px;
+  font-size:clamp(27px,6.2vw,34px);
+  font-weight:1000;
+  line-height:1.12;
+  letter-spacing:.45px;
+}
+.page-shell>.section-block .section-heading .eyebrow{
+  font-size:11px;
+  line-height:1.25;
+}
+@media(max-width:380px){
+  .page-shell>.section-block .section-heading h1,
+  .page-shell>.section-block .section-heading h2{font-size:clamp(25px,7vw,29px)}
+}
+body.dark .page-shell>.section-block .section-heading h1,
+body.dark .page-shell>.section-block .section-heading h2{color:#ffd1df}
