@@ -256,13 +256,26 @@ async function loadPublishedLiveResult(){
     renderMarkets();
   }catch(error){console.warn("LIVE RESULT cloud sync:",error.message);}
 }
+function dailySlideNumbers(dateKey,marketId){
+  const source=dateKey+"|"+marketId+"|LIVE-RESULT-DAILY";let seed=2166136261;
+  for(let i=0;i<source.length;i++){seed^=source.charCodeAt(i);seed=Math.imul(seed,16777619);}
+  const random=()=>{seed+=0x6D2B79F5;let t=seed;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};
+  const shuffled=()=>{const values=[0,1,2,3,4,5,6,7,8,9];for(let i=values.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[values[i],values[j]]=[values[j],values[i]];}return values;};
+  const singles=shuffled().slice(0,4);
+  const pairs=singles.map(single=>shuffled().slice(0,2).map(last=>String(single)+String(last)));
+  return {singles,pairs};
+}
 renderScheduledContent=function(){
-  const now=istParts();
+  const now=istParts(),today=now.year+"-"+now.month+"-"+now.day;
   const visible=markets.filter(m=>marketIsVisible(m,now));
   $("liveRows").innerHTML=visible.length?visible.map(m=>'<div class="live-row"><strong class="live-market">'+cleanPublicText(m.name,50)+'</strong><span class="live-status">'+(m.result&&m.result!=="—"?renderMainResult(m.result):"Result Loading...")+'</span><span class="live-pill"><i></i>LIVE</span></div>').join(""):'<p class="empty-copy">Market updates will appear here at their scheduled times.</p>';
-  const slides=markets.filter(m=>m.todaySlide&&typeof m.todaySlide==="object");
+  const slides=markets.filter(m=>m.active!==false);
   $("marketSlides").hidden=!slides.length;
-  $("slidesTrack").innerHTML=slides.map(m=>'<article class="market-slide"><h3 class="slide-market-name">'+cleanPublicText(m.name,50)+'</h3></article>').join("");
+  $("slidesTrack").innerHTML=slides.map(m=>{
+    const data=dailySlideNumbers(today,m.id);
+    const pairRows=data.singles.map((digit,i)=>'<div class="slide-pair-row"><strong>'+digit+'</strong><span>'+data.pairs[i].join(" &nbsp; ")+'</span></div>').join("");
+    return '<article class="market-slide"><h3 class="slide-market-name">'+cleanPublicText(m.name,50)+'</h3><div class="slide-single-digits">'+data.singles.join(" &nbsp; ")+'</div><div class="slide-pairs">'+pairRows+'</div></article>';
+  }).join("");
 };
 loadPublishedLiveResult();
 setInterval(loadPublishedLiveResult,30000);
