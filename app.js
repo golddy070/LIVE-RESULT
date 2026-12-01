@@ -192,7 +192,7 @@ $("radialMenu").addEventListener("click",e=>{
   if(b.dataset.action==="charts")$("marketPicker").showModal();
   else toast("This link will be connected by the admin.");
 });
-document.querySelectorAll("[data-placeholder-link]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();toast("Contact details and links will be added by the admin.");}));
+
 setupWheel("singleWheel","singlePopup","singleWinner",10);
 setupWheel("doubleWheel","doublePopup","doubleWinner",100);
 setLanguage("en");
@@ -267,6 +267,13 @@ async function loadPublishedLiveResult(){
     $("blogHeading").textContent=publicLabel(sectionLabels.blogHeading,"BLOGS / COMMUNITY");$("blogHeading").hidden=!$("blogHeading").textContent;$("blogHeading").parentElement.hidden=!($("blogHeading").textContent||$("blogEyebrow").textContent);
     $("contactEyebrow").textContent=publicLabel(sectionLabels.contactEyebrow,"STAY CONNECTED");$("contactEyebrow").hidden=!$("contactEyebrow").textContent;
     $("contactHeading").textContent=publicLabel(sectionLabels.contactHeading,"CONTACT");$("contactHeading").hidden=!$("contactHeading").textContent;$("contactHeading").parentElement.hidden=!($("contactHeading").textContent||$("contactEyebrow").textContent);
+    const contactDetails=published.contactDetails||{};
+    const phone=String(contactDetails.phone||"").trim();
+    const phoneHref=phone.replace(/[^+0-9]/g,"");
+    const phoneLink=$("phoneContactLink");phoneLink.hidden=!(phone&&/^[+0-9]{6,18}$/.test(phoneHref));phoneLink.href=phoneLink.hidden?"#":"tel:"+phoneHref;$("phoneLabel").textContent=phone;
+    const email=String(contactDetails.email||"").trim();
+    const emailLink=$("emailContactLink");emailLink.hidden=!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);emailLink.href=emailLink.hidden?"#":"mailto:"+email;$("emailLabel").textContent=email;
+    phoneLink.parentElement.hidden=phoneLink.hidden&&emailLink.hidden;
     const socialLinks=published.socialLinks||{};
     document.querySelectorAll("[data-social]").forEach(link=>{const platform=link.dataset.social;const raw=String(socialLinks[platform]||"").trim();let safeUrl="";try{const parsed=new URL(raw);if(parsed.protocol==="https:"||parsed.protocol==="http:")safeUrl=parsed.href;}catch(e){}link.hidden=!safeUrl;link.href=safeUrl||"#";link.target="_blank";link.rel="noopener noreferrer";});
     const announcement2=published.announcement2||{};
