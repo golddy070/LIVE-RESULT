@@ -1478,3 +1478,18 @@ body.dark .site-footer{
   border-color:#b94b78!important;
 }
 body.dark .site-footer p,body.dark .site-footer .admin-entry{color:#f7dce6!important}
+
+
+/* Compact, readable market selector for the admin workspace. */
+.market-picker-wrap{display:grid;gap:7px;margin:12px 0 16px;max-width:100%}
+.market-picker-label{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px;color:var(--adm-ink);font-size:13px;font-weight:850}
+.market-picker-label>span{display:none}
+.market-picker-label select{
+  grid-column:1/-1;width:100%;min-width:0;min-height:48px;
+  padding:11px 42px 11px 13px;border:1.5px solid #d9a17b;border-radius:11px;
+  background:linear-gradient(135deg,#fffaf5,#fff0df);color:#30251f;
+  font:inherit;font-size:15px;font-weight:800;
+  box-shadow:0 3px 10px rgba(132,77,35,.08);
+}
+.market-picker-label select:focus{outline:3px solid #f3b47c;outline-offset:2px}
+.market-picker-help{margin:0 0 8px!important}
