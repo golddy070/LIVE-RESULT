@@ -1061,3 +1061,29 @@ body.dark .top-banner-photo{border-color:#b94b78}
   .page-shell{width:min(600px,calc(100% - 24px))}
   #marketSlides .market-slide{min-height:190px}
 }
+
+/* Larger LIVE UPDATE market cards with proportional, readable typography. */
+.live-rows{gap:10px}
+.live-row{min-height:88px;padding:15px 16px;grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;border:1.5px solid rgba(216,27,96,.58);border-radius:13px;box-shadow:0 3px 10px rgba(122,28,28,.10)}
+.live-market{font-size:clamp(19px,5.2vw,25px);line-height:1.16;letter-spacing:.35px}
+.live-status{font-size:clamp(14px,3.8vw,17px);line-height:1.25}
+.live-row .live-pill{font-size:11px;padding:7px 10px}
+@media(max-width:380px){.live-row{min-height:80px;padding:12px 10px;gap:6px}.live-market{font-size:clamp(17px,5vw,21px)}.live-status{font-size:13px}}
+/* Daily slide number hierarchy: four large singles and paired numbers below. */
+#marketSlides .market-slide{display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:230px}
+#marketSlides .slide-market-name{font-size:clamp(25px,6.8vw,35px)}
+.slide-single-digits{width:100%;text-align:center;color:#0D47A1;font-size:clamp(32px,9vw,46px);font-weight:1000;letter-spacing:7px;line-height:1.1}
+.slide-pairs{width:min(300px,100%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 16px}
+.slide-pair-row{display:flex;justify-content:center;align-items:center;gap:12px;padding:3px 5px;border-bottom:1px solid rgba(216,27,96,.25);font-size:clamp(14px,3.8vw,17px);font-weight:800}
+.slide-pair-row strong{min-width:18px;color:#7A1C1C;font-size:clamp(17px,4.2vw,20px)}
+.slide-pair-row span{color:#0D47A1;letter-spacing:1px}
+body.dark .slide-single-digits,body.dark .slide-pair-row span{color:#9bc7ff}
+body.dark .slide-pair-row strong{color:#ffd1df}
+/* Admin: weekly all-days chart editor grid. */
+.week-chart-editor{display:grid;gap:7px}
+.week-chart-head,.week-chart-row{display:grid;grid-template-columns:105px minmax(130px,1fr) minmax(110px,.8fr);gap:8px;align-items:center}
+.week-chart-head{padding:8px 10px;color:#52627a;font-size:11px;text-transform:uppercase}
+.week-chart-row{padding:8px;border:1px solid var(--adm-border,#dce3ee);border-radius:9px;background:#fff}
+.week-chart-row>strong{font-size:13px;color:#34445d}
+.week-chart-input{box-sizing:border-box;width:100%;min-width:0;padding:10px;border:1px solid #cbd5e3;border-radius:8px;font:inherit;color:#17243a;background:#fff}
+@media(max-width:650px){.week-chart-head,.week-chart-row{grid-template-columns:1fr 1fr;gap:7px}.week-chart-head strong:first-child,.week-chart-row>strong{grid-column:1/-1}.week-chart-head strong:last-child{display:none}.week-chart-row .week-notes{grid-column:1/-1}}
