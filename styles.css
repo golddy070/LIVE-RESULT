@@ -1503,5 +1503,5 @@ body.chart-page-mode #marketPicker,
 body.chart-page-mode #toast{display:none!important}
 body.chart-page-mode #chartDialog::backdrop{background:transparent;backdrop-filter:none}
 body.chart-page-mode .chart-fullscreen .dialog-head{padding-top:8px}
-@media(max-width:480px){.chart-digits b{font-size:22px}}
 .chart-digits b{font-size:23px}
+@media(max-width:480px){.chart-digits b{font-size:22px}}
