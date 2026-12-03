@@ -318,6 +318,11 @@ async function loadPublishedLiveResult(){
     $("customContentBlock").hidden=!(customBlock.active&&((customBlock.title||"").trim()||(customBlock.message||"").trim()));
     $("customContentTitle").textContent=cleanPublicText(customBlock.title,100);
     $("customContentMessage").textContent=cleanPublicText(customBlock.message,3000);
+    const disclaimer=published.disclaimer||{};
+    $("disclaimerSection").hidden=disclaimer.active===false;
+    $("disclaimerHeading").textContent=cleanPublicText(disclaimer.title,100)||"DISCLAIMER";
+    const disclaimerParagraphs=Array.isArray(disclaimer.paragraphs)?disclaimer.paragraphs:[];
+    [1,2,3].forEach((n)=>{const paragraph=$("disclaimerParagraph"+n);const value=cleanPublicText(disclaimerParagraphs[n-1],2500);paragraph.textContent=value;paragraph.hidden=!value;});
     const blogPosts=Array.isArray(published.blogPosts)?published.blogPosts.filter(p=>p&&p.published!==false):[];
     const blogList=$("blogList");
     blogList.replaceChildren();
