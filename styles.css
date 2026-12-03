@@ -1662,3 +1662,24 @@ body.dark .disclaimer-section h2{color:#fff}
  .chart-fullscreen .chart-day,.chart-fullscreen .chart-holiday-day{height:70px!important;min-height:70px!important;max-height:70px!important}
  .chart-fullscreen .chart-digits{grid-template-rows:repeat(3,11px)!important}
 }
+
+
+/* Compact six-day market chart: Monday-Saturday only, no Sunday column. */
+.chart-fullscreen .result-chart .chart-date-heading,
+.chart-fullscreen .result-chart .chart-range-cell{width:18%!important;max-width:18%!important}
+.chart-fullscreen .result-chart th:not(.chart-date-heading){width:13.66%!important}
+.chart-fullscreen .result-chart td:not(.chart-range-cell){width:13.66%!important}
+.chart-fullscreen .chart-day,
+.chart-fullscreen .chart-holiday-day{
+  height:58px!important;min-height:58px!important;max-height:58px!important;
+  padding:1px 0!important;box-sizing:border-box;
+}
+.chart-fullscreen .chart-digits{
+  grid-template-rows:repeat(3,10px)!important;
+  grid-template-columns:1fr 1.25fr 1fr!important;
+}
+.chart-fullscreen .chart-digits b{font-size:clamp(10px,2.8vw,14px)!important}
+.chart-fullscreen .chart-jodi-only{font-size:clamp(13px,3.5vw,18px)!important}
+.chart-fullscreen .chart-holiday-star{font-size:clamp(18px,5vw,26px)!important}
+.chart-fullscreen .chart-empty-day{background:transparent!important;opacity:1!important;border-color:transparent!important}
+.chart-fullscreen .chart-range-cell strong{font-size:clamp(6px,1.8vw,9px)!important}
