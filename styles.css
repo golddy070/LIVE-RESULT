@@ -1509,25 +1509,23 @@ body.chart-page-mode .chart-fullscreen .dialog-head{padding-top:8px}
 
 /* Larger, easier-to-read historical chart cells, following the supplied reference. */
 .chart-fullscreen .all-charts-content{width:100%;max-width:100%}
-.chart-fullscreen .chart-week-scroll{overflow-x:auto;overflow-y:hidden;padding:6px 0 12px}
-.chart-fullscreen .result-chart{min-width:680px!important;border-spacing:3px;table-layout:fixed}
-.chart-fullscreen .result-chart th{font-size:12px;padding:10px 3px}
-.chart-fullscreen .result-chart .chart-date-heading{width:94px}
-.chart-fullscreen .chart-range-cell{padding:9px 3px!important}
-.chart-fullscreen .chart-range-cell strong{font-size:11px;line-height:1.7}
-.chart-fullscreen .chart-range-cell span{font-size:9px}
-.chart-fullscreen .chart-day{min-height:104px;padding:7px 2px;border-radius:6px}
-.chart-fullscreen .chart-day>small{font-size:10px;margin-bottom:7px}
-.chart-fullscreen .chart-digits{grid-template-rows:repeat(3,22px);font-size:14px}
-.chart-fullscreen .chart-digits b{font-size:20px!important}
-.chart-fullscreen .chart-jodi-only{min-height:70px;font-size:25px}
-.chart-fullscreen .chart-raw{font-size:13px}
-@media(max-width:480px){
-  .chart-fullscreen .result-chart{min-width:650px!important}
-  .chart-fullscreen .result-chart .chart-date-heading{width:86px}
-  .chart-fullscreen .chart-day{min-height:96px}
-  .chart-fullscreen .chart-digits{grid-template-rows:repeat(3,20px)}
-  .chart-fullscreen .chart-digits b{font-size:18px!important}
+.chart-fullscreen .chart-week-scroll{overflow-x:hidden;overflow-y:hidden;padding:6px 0 12px}
+.chart-fullscreen .result-chart{width:100%;min-width:0!important;border-spacing:2px;table-layout:fixed}
+.chart-fullscreen .result-chart th{font-size:clamp(8px,2.4vw,11px);padding:9px 1px}
+.chart-fullscreen .result-chart .chart-date-heading{width:66px}
+.chart-fullscreen .chart-range-cell{padding:8px 1px!important}
+.chart-fullscreen .chart-range-cell strong{font-size:clamp(7px,2vw,9px);line-height:1.6}
+.chart-fullscreen .chart-range-cell span{font-size:7px}
+.chart-fullscreen .chart-day{min-height:96px;padding:6px 0;border-radius:5px}
+.chart-fullscreen .chart-day>small{font-size:clamp(6px,1.8vw,8px);margin-bottom:6px}
+.chart-fullscreen .chart-digits{grid-template-rows:repeat(3,18px);font-size:clamp(7px,2vw,9px)}
+.chart-fullscreen .chart-digits b{font-size:clamp(12px,3.8vw,16px)!important}
+.chart-fullscreen .chart-jodi-only{min-height:62px;font-size:clamp(15px,4.5vw,20px)}
+.chart-fullscreen .chart-raw{font-size:11px}
+@media(max-width:380px){
+  .chart-fullscreen .result-chart .chart-date-heading{width:60px}
+  .chart-fullscreen .chart-day{min-height:88px}
+  .chart-fullscreen .chart-digits{grid-template-rows:repeat(3,16px)}
 }
 
 /* Disclaimer panel at the bottom of the public website. */
