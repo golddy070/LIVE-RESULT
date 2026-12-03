@@ -162,11 +162,11 @@ function renderChartHistory(records){
  if(!grouped.size)return '<p class="empty-copy">No chart history has been published for this market yet.</p>';
  const dayCount=7;
  const days=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].slice(0,dayCount);
- return '<div class="chart-week-scroll"><table class="result-chart"><thead><tr>'+days.map(d=>'<th>'+d+'</th>').join("")+'</tr></thead><tbody>'+
+ return '<div class="chart-week-scroll"><table class="result-chart"><thead><tr><th class="chart-date-heading">Date</th>'+days.map(d=>'<th>'+d+'</th>').join("")+'</tr></thead><tbody>'+
  Array.from(grouped.entries()).map(([weekStart,cells])=>{
   const first=chartDateObject(weekStart),last=new Date(first);last.setDate(first.getDate()+dayCount-1);
-  const weekLabel=formatChartDate(first)+' to '+formatChartDate(last);
-  return '<tr class="chart-week-label"><th colspan="'+dayCount+'">'+weekLabel+'</th></tr><tr>'+cells.slice(0,dayCount).map(renderChartDay).join("")+'</tr>';
+  const dateCell='<td class="chart-range-cell"><strong>'+formatChartDate(first)+'</strong><span>To</span><strong>'+formatChartDate(last)+'</strong></td>';
+  return '<tr>'+dateCell+cells.slice(0,dayCount).map(renderChartDay).join("")+'</tr>';
  }).join("")+'</tbody></table></div>';
 }
 function renderSelectedMarketChart(){
