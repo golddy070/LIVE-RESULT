@@ -2125,3 +2125,18 @@ body.dark .chart-fullscreen .chart-empty-day,
 body.dark .chart-fullscreen .result-chart tbody td:has(.chart-empty-day){
   background:#1c2b42!important;
 }
+
+
+/* User refinement: add breathing room below chart type buttons and use navy market chart buttons. */
+.chart-fullscreen .chart-mode-switch-top{
+  margin:0 0 10px!important;
+}
+.chart-button{
+  background:#0A194E!important;
+  color:#fff!important;
+  box-shadow:0 3px 9px rgba(10,25,78,.22)!important;
+}
+.chart-button:hover{
+  background:#142967!important;
+  filter:brightness(1.06);
+}
