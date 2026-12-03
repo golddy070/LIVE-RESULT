@@ -160,7 +160,7 @@ function renderChartHistory(records){
   grouped.get(key)[day]=record;
  });
  if(!grouped.size)return '<p class="empty-copy">No chart history has been published for this market yet.</p>';
- const market=markets[activeChartMarketIndex],dayCount=market&&Number(market.daysPerWeek)===6?6:7;
+ const dayCount=7;
  const days=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].slice(0,dayCount);
  return '<div class="chart-week-scroll"><table class="result-chart"><thead><tr>'+days.map(d=>'<th>'+d+'</th>').join("")+'</tr></thead><tbody>'+
  Array.from(grouped.entries()).map(([weekStart,cells])=>{
