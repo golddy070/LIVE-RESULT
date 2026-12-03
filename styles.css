@@ -2098,3 +2098,30 @@ body.dark .chart-fullscreen .chart-empty-day,
 body.dark .chart-fullscreen .result-chart tbody td:has(.chart-empty-day){
   background:#1c2b42!important;
 }
+
+/* Exact chart header separation and main-page peach canvas. */
+.chart-fullscreen{
+  background:linear-gradient(180deg,#FFD8A8 0%,#FFC47E 100%)!important;
+}
+.chart-fullscreen .dialog-head{margin-bottom:0!important}
+.chart-fullscreen .chart-mode-switch-top{
+  margin:0!important;padding:0!important;gap:8px;
+}
+.chart-fullscreen .chart-latest{
+  margin:0!important;background:#0A194E!important;
+}
+.chart-fullscreen .chart-day,
+.chart-fullscreen .chart-holiday-day,
+.chart-fullscreen .chart-empty-day,
+.chart-fullscreen .result-chart tbody td:has(.chart-empty-day){
+  background:var(--lr-cream)!important;opacity:1!important;
+}
+body.dark .chart-fullscreen{
+  background:linear-gradient(180deg,#332b36 0%,#292538 100%)!important;
+}
+body.dark .chart-fullscreen .chart-day,
+body.dark .chart-fullscreen .chart-holiday-day,
+body.dark .chart-fullscreen .chart-empty-day,
+body.dark .chart-fullscreen .result-chart tbody td:has(.chart-empty-day){
+  background:#1c2b42!important;
+}
