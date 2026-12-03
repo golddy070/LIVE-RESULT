@@ -1710,3 +1710,38 @@ body.dark .disclaimer-section h2{color:#fff}
   font-size:7px!important;
   line-height:1.2!important;
 }
+
+
+/* Readability correction: keep the approved 58px cell height, enlarge digits. */
+.chart-fullscreen .chart-day,
+.chart-fullscreen .chart-holiday-day{
+  height:58px!important;min-height:58px!important;max-height:58px!important;
+  padding:1px 0!important;box-sizing:border-box;
+}
+.chart-fullscreen .chart-digits{
+  grid-template-rows:repeat(3,15px)!important;
+  grid-template-columns:1fr 1.25fr 1fr!important;
+  font-size:13px!important;
+}
+.chart-fullscreen .chart-digits span{
+  font-size:13px!important;font-weight:900!important;line-height:1!important;
+}
+.chart-fullscreen .chart-digits b{
+  font-size:clamp(14px,3.8vw,19px)!important;
+  font-weight:1000!important;line-height:1!important;
+}
+.chart-fullscreen .chart-range-cell{
+  height:58px!important;min-height:58px!important;max-height:58px!important;
+  padding:2px 1px!important;
+  background:var(--surface-soft)!important;
+  border:1px solid var(--line)!important;
+  border-radius:6px!important;
+  box-sizing:border-box;
+  vertical-align:middle!important;
+}
+.chart-fullscreen .chart-range-cell strong{
+  font-size:clamp(7px,2vw,10px)!important;line-height:1.35!important;
+}
+.chart-fullscreen .chart-range-cell span{
+  font-size:8px!important;line-height:1.15!important;
+}
