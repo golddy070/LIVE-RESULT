@@ -1865,3 +1865,81 @@ body.dark .disclaimer-section h2{color:#fff}
   border-radius:0!important;
   box-shadow:none!important;
 }
+
+/* Final chart-sheet frame and matching dark main-page palette. */
+.chart-fullscreen .chart-week-scroll{
+  border-left:1px solid var(--line)!important;
+  border-right:1px solid var(--line)!important;
+  box-sizing:border-box!important;
+}
+.chart-fullscreen .chart-latest{
+  background:transparent!important;
+  border:0!important;
+  border-top:1px solid #b94b78!important;
+  border-bottom:1px solid #b94b78!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  padding:9px 4px!important;
+  margin:10px 0 9px!important;
+}
+.chart-fullscreen .chart-latest .eyebrow{
+  color:#ffd1df!important;
+  letter-spacing:.08em;
+}
+.chart-fullscreen .chart-latest .result-number{
+  color:#9bc7ff!important;
+}
+body.dark .chart-dialog.chart-fullscreen{
+  background:linear-gradient(180deg,#332b36 0%,#292538 100%)!important;
+  color:#f7f9ff!important;
+  border-color:#b94b78!important;
+}
+body.dark .chart-fullscreen .dialog-head{
+  background:linear-gradient(180deg,#332b36 0%,#292538 100%)!important;
+  color:#ffd1df!important;
+  border-bottom-color:#b94b78!important;
+}
+body.dark .chart-fullscreen .dialog-head h2{
+  color:#ffd1df!important;
+}
+body.dark .chart-fullscreen .chart-week-scroll{
+  background:transparent!important;
+  border-left-color:#b94b78!important;
+  border-right-color:#b94b78!important;
+}
+body.dark .chart-fullscreen .result-chart thead th{
+  background:#0A194E!important;
+  color:#fff!important;
+  border-color:#b94b78!important;
+}
+body.dark .chart-fullscreen .result-chart tbody td{
+  background:#1c2b42!important;
+  border-color:#b94b78!important;
+}
+body.dark .chart-fullscreen .chart-range-cell{
+  background:#1c2b42!important;
+  color:#ffd1df!important;
+}
+body.dark .chart-fullscreen .chart-day{
+  background:#1c2b42!important;
+  color:#f7f9ff!important;
+}
+body.dark .chart-fullscreen .chart-holiday-day{
+  background:#1c2b42!important;
+  color:#ffd1df!important;
+}
+body.dark .chart-fullscreen .chart-mode-switch button{
+  background:#1c2b42!important;
+  border:1px solid #b94b78!important;
+  color:#ffd1df!important;
+}
+body.dark .chart-fullscreen .chart-mode-switch button.selected{
+  background:#0A194E!important;
+  border-color:#ff9fc5!important;
+  color:#fff!important;
+}
+body.dark .chart-fullscreen .dialog-close{
+  background:#1c2b42!important;
+  border-color:#b94b78!important;
+  color:#fff!important;
+}
