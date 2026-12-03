@@ -155,13 +155,15 @@ function renderChartHistory(records){
  const grouped=new Map();
  records.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(record=>{
   if(!/^\d{4}-\d{2}-\d{2}$/.test(record.date||""))return;
-  const date=chartDateObject(record.date),monday=mondayOf(date),key=dateKey(monday),day=(date.getDay()+6)%7;
-  if(!grouped.has(key))grouped.set(key,Array(7).fill(null));
+  const date=chartDateObject(record.date),weekday=date.getDay();
+  if(weekday===0)return; // Markets are closed on Sunday; do not create a Sunday chart cell.
+  const monday=mondayOf(date),key=dateKey(monday),day=weekday-1;
+  if(!grouped.has(key))grouped.set(key,Array(6).fill(null));
   grouped.get(key)[day]=record;
  });
  if(!grouped.size)return '<p class="empty-copy">No chart history has been published for this market yet.</p>';
- const dayCount=7;
- const days=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].slice(0,dayCount);
+ const dayCount=6;
+ const days=["Mon","Tue","Wed","Thu","Fri","Sat"];
  return '<div class="chart-week-scroll"><table class="result-chart"><thead><tr><th class="chart-date-heading">Date</th>'+days.map(d=>'<th>'+d+'</th>').join("")+'</tr></thead><tbody>'+
  Array.from(grouped.entries()).map(([weekStart,cells])=>{
   const first=chartDateObject(weekStart),last=new Date(first);last.setDate(first.getDate()+dayCount-1);
