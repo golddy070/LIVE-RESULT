@@ -321,8 +321,9 @@ async function loadPublishedLiveResult(){
     const disclaimer=published.disclaimer||{};
     $("disclaimerSection").hidden=disclaimer.active===false;
     $("disclaimerHeading").textContent=cleanPublicText(disclaimer.title,100)||"DISCLAIMER";
-    const disclaimerParagraphs=Array.isArray(disclaimer.paragraphs)?disclaimer.paragraphs:[];
-    [1,2,3].forEach((n)=>{const paragraph=$("disclaimerParagraph"+n);const value=cleanPublicText(disclaimerParagraphs[n-1],2500);paragraph.textContent=value;paragraph.hidden=!value;});
+    const disclaimerDefaults=["LIVE RESULT provides market-result information and historical charts for general informational and educational purposes only. We do not operate, promote, or claim affiliation with any betting, gambling, or Matka business. Information may be delayed, incomplete, or inaccurate, and no result or chart is a guarantee of future outcomes.","Visitors are responsible for understanding and following the laws and regulations applicable in their location. Please do not use this website where access to such information is restricted or unlawful. Use the website at your own discretion; LIVE RESULT is not responsible for decisions or losses arising from reliance on information displayed here.","If you do not agree with this disclaimer, please leave the website. All website content is provided for personal informational use; reproduction or redistribution without permission is not allowed."];
+    const disclaimerParagraphs=Array.isArray(disclaimer.paragraphs)&&disclaimer.paragraphs.length?disclaimer.paragraphs:disclaimerDefaults;
+    [1,2,3].forEach((n)=>{const paragraph=$("disclaimerParagraph"+n);const value=cleanPublicText(disclaimerParagraphs[n-1]??disclaimerDefaults[n-1],2500);paragraph.textContent=value;paragraph.hidden=!value;});
     const blogPosts=Array.isArray(published.blogPosts)?published.blogPosts.filter(p=>p&&p.published!==false):[];
     const blogList=$("blogList");
     blogList.replaceChildren();
