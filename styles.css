@@ -1827,3 +1827,41 @@ body.dark .disclaimer-section h2{color:#fff}
   }
   .chart-fullscreen .chart-digits{grid-template-rows:repeat(3,15px)!important;height:45px!important}
 }
+
+/* Clean sheet grid: divider rules replace individual rounded cell borders. */
+.chart-fullscreen .result-chart{
+  border-spacing:0!important;
+}
+.chart-fullscreen .result-chart thead th{
+  border:0!important;
+  border-bottom:1px solid var(--line)!important;
+  border-right:1px solid var(--line)!important;
+  border-radius:0!important;
+}
+.chart-fullscreen .result-chart thead th:last-child{
+  border-right:0!important;
+}
+.chart-fullscreen .result-chart tbody td{
+  border:0!important;
+  border-right:1px solid var(--line)!important;
+  border-bottom:1px solid var(--line)!important;
+  border-radius:0!important;
+}
+.chart-fullscreen .result-chart tbody td:last-child{
+  border-right:0!important;
+}
+.chart-fullscreen .result-chart tbody tr:last-child td{
+  border-bottom:0!important;
+}
+.chart-fullscreen .chart-day,
+.chart-fullscreen .chart-holiday-day,
+.chart-fullscreen .chart-empty-day{
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+.chart-fullscreen .chart-range-cell{
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
