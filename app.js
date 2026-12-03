@@ -143,13 +143,12 @@ function dateKey(date){return date.getFullYear()+"-"+String(date.getMonth()+1).p
 function mondayOf(date){const d=new Date(date);d.setDate(d.getDate()-((d.getDay()+6)%7));return d;}
 function formatChartDate(date){return String(date.getDate()).padStart(2,"0")+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+date.getFullYear();}
 function renderChartDay(record){
- if(!record)return '<td class="chart-empty"></td>';
- const date=chartDateObject(record.date),dateLabel=formatChartDate(date);
- if(isHolidayValue(record.value))return '<td><div class="chart-day chart-holiday-day"><small>'+dateLabel+'</small><div class="holiday-star chart-holiday-star">★</div></div></td>';
+ if(!record)return '<td><div class="chart-day chart-empty-day" aria-hidden="true"></div></td>';
+ if(isHolidayValue(record.value))return '<td><div class="chart-day chart-holiday-day"><div class="holiday-star chart-holiday-star" aria-label="Holiday">★</div></div></td>';
  const p=chartParts(record.value);
- if(!p.open&&!p.jodi&&!p.close)return '<td><div class="chart-day"><small>'+dateLabel+'</small><span class="chart-raw">'+cleanPublicText(record.value,35)+'</span></div></td>';
- if(chartViewMode==="jodi")return '<td><div class="chart-day"><small>'+dateLabel+'</small><div class="chart-jodi-only '+(isRedJodi(p.jodi)?"result-red":"")+'">'+(p.jodi||"—")+'</div></div></td>';
- return '<td><div class="chart-day"><small>'+dateLabel+'</small><div class="chart-digits"><span>'+(p.open[0]||"")+'</span><b></b><span>'+(p.close[0]||"")+'</span><span>'+(p.open[1]||"")+'</span><b class="'+(isRedJodi(p.jodi)?"result-red":"")+'">'+(p.jodi||"")+'</b><span>'+(p.close[1]||"")+'</span><span>'+(p.open[2]||"")+'</span><b></b><span>'+(p.close[2]||"")+'</span></div></div></td>';
+ if(!p.open&&!p.jodi&&!p.close)return '<td><div class="chart-day"><span class="chart-raw">'+cleanPublicText(record.value,35)+'</span></div></td>';
+ if(chartViewMode==="jodi")return '<td><div class="chart-day"><div class="chart-jodi-only '+(isRedJodi(p.jodi)?"result-red":"")+'">'+(p.jodi||"—")+'</div></div></td>';
+ return '<td><div class="chart-day"><div class="chart-digits"><span>'+(p.open[0]||"")+'</span><b></b><span>'+(p.close[0]||"")+'</span><span>'+(p.open[1]||"")+'</span><b class="'+(isRedJodi(p.jodi)?"result-red":"")+'">'+(p.jodi||"")+'</b><span>'+(p.close[1]||"")+'</span><span>'+(p.open[2]||"")+'</span><b></b><span>'+(p.close[2]||"")+'</span></div></div></td>';
 }
 function renderChartHistory(records){
  if(!records.length)return '<p class="empty-copy">No chart history has been published for this market yet.</p>';
@@ -163,11 +162,11 @@ function renderChartHistory(records){
  if(!grouped.size)return '<p class="empty-copy">No chart history has been published for this market yet.</p>';
  const market=markets[activeChartMarketIndex],dayCount=market&&Number(market.daysPerWeek)===6?6:7;
  const days=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].slice(0,dayCount);
- return '<div class="chart-week-scroll"><table class="result-chart"><thead><tr><th class="chart-date-heading">Date</th>'+days.map(d=>'<th>'+d+'</th>').join("")+'</tr></thead><tbody>'+
+ return '<div class="chart-week-scroll"><table class="result-chart"><thead><tr>'+days.map(d=>'<th>'+d+'</th>').join("")+'</tr></thead><tbody>'+
  Array.from(grouped.entries()).map(([weekStart,cells])=>{
   const first=chartDateObject(weekStart),last=new Date(first);last.setDate(first.getDate()+dayCount-1);
-  const dateCell='<td class="chart-range-cell"><strong>'+formatChartDate(first)+'</strong><span>To</span><strong>'+formatChartDate(last)+'</strong></td>';
-  return '<tr>'+dateCell+cells.slice(0,dayCount).map(renderChartDay).join("")+'</tr>';
+  const weekLabel=formatChartDate(first)+' to '+formatChartDate(last);
+  return '<tr class="chart-week-label"><th colspan="'+dayCount+'">'+weekLabel+'</th></tr><tr>'+cells.slice(0,dayCount).map(renderChartDay).join("")+'</tr>';
  }).join("")+'</tbody></table></div>';
 }
 function renderSelectedMarketChart(){
@@ -210,9 +209,24 @@ function closeChartPage(){
  history.replaceState({},"",url.pathname+url.search+url.hash);
  $("chartDialog").close();document.body.classList.remove("chart-page-mode");
 }
+function leaveChartView(){
+ const dialog=$("chartDialog");
+ if(dialog.open)dialog.close();
+ document.body.classList.remove("chart-page-mode");
+}
 window.addEventListener("popstate",()=>{
  if(new URLSearchParams(location.search).has("chart"))restoreChartRoute();
- else{if($("chartDialog").open)$("chartDialog").close();document.body.classList.remove("chart-page-mode");}
+ else leaveChartView();
+});
+window.addEventListener("pageshow",()=>{
+ if(!new URLSearchParams(location.search).has("chart"))leaveChartView();
+});
+$("chartDialog").addEventListener("cancel",event=>{
+ event.preventDefault();
+ closeChartPage();
+});
+$("chartDialog").addEventListener("close",()=>{
+ document.body.classList.remove("chart-page-mode");
 });
 $("markets").addEventListener("click",e=>{const b=e.target.closest("[data-chart]");if(b)openChart(b.dataset.chart,b.dataset.chartMode||"panel");});
 $("pickerMarkets").addEventListener("click",e=>{const b=e.target.closest("[data-pick-chart]");if(!b)return;$("marketPicker").close();openChart(b.dataset.pickChart);});
