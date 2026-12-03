@@ -1991,3 +1991,38 @@ body.dark .chart-fullscreen .chart-latest .eyebrow{
 body.dark .chart-fullscreen .chart-latest .result-number{
   color:#fff!important;
 }
+
+
+/* Finish the running-week grid and match the latest panel to the JODI button. */
+.chart-fullscreen .result-chart tbody tr:last-child td{
+  border-bottom:1px solid #b94b78!important;
+}
+.chart-fullscreen .result-chart tbody td{
+  border-bottom:1px solid #b94b78!important;
+}
+.chart-fullscreen .result-chart tbody td:has(.chart-empty-day){
+  background:#1c2b42!important;
+}
+.chart-fullscreen .chart-empty-day{
+  display:flex!important;
+  width:100%!important;
+  height:58px!important;
+  min-height:58px!important;
+  max-height:58px!important;
+  background:#1c2b42!important;
+  opacity:1!important;
+  border:0!important;
+}
+.chart-fullscreen .chart-latest{
+  background:#0A194E!important;
+  border:1px solid #b94b78!important;
+  border-left:1px solid #b94b78!important;
+  border-right:1px solid #b94b78!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  color:#fff!important;
+}
+.chart-fullscreen .chart-latest .eyebrow,
+.chart-fullscreen .chart-latest .result-number{
+  color:#fff!important;
+}
