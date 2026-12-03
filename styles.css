@@ -1683,3 +1683,48 @@ body.dark .disclaimer-section h2{color:#fff}
 .chart-fullscreen .chart-holiday-star{font-size:clamp(18px,5vw,26px)!important}
 .chart-fullscreen .chart-empty-day{background:transparent!important;opacity:1!important;border-color:transparent!important}
 .chart-fullscreen .chart-range-cell strong{font-size:clamp(6px,1.8vw,9px)!important}
+
+
+/* Readability pass — larger chart digits and roomier six-day cells for mobile users. */
+.chart-fullscreen .chart-day,
+.chart-fullscreen .chart-holiday-day{
+  height:88px!important;
+  min-height:88px!important;
+  max-height:88px!important;
+  padding:4px 2px!important;
+  border-radius:7px!important;
+}
+.chart-fullscreen .chart-digits{
+  grid-template-rows:repeat(3,17px)!important;
+  grid-template-columns:1fr 1.35fr 1fr!important;
+  font-size:clamp(10px,2.8vw,13px)!important;
+}
+.chart-fullscreen .chart-digits b{
+  font-size:clamp(13px,3.8vw,18px)!important;
+  font-weight:1000!important;
+}
+.chart-fullscreen .chart-jodi-only{
+  font-size:clamp(17px,4.5vw,23px)!important;
+  font-weight:1000!important;
+}
+.chart-fullscreen .chart-holiday-star{
+  font-size:clamp(25px,6.5vw,34px)!important;
+}
+.chart-fullscreen .chart-range-cell strong{
+  font-size:clamp(7px,2vw,10px)!important;
+  line-height:1.55!important;
+}
+.chart-fullscreen .chart-range-cell span{
+  font-size:8px!important;
+}
+@media(max-width:380px){
+  .chart-fullscreen .chart-day,
+  .chart-fullscreen .chart-holiday-day{
+    height:82px!important;
+    min-height:82px!important;
+    max-height:82px!important;
+  }
+  .chart-fullscreen .chart-digits{
+    grid-template-rows:repeat(3,15px)!important;
+  }
+}
