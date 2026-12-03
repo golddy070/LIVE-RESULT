@@ -174,6 +174,7 @@ function renderChartHistory(records){
 function renderSelectedMarketChart(){
  const market=markets[activeChartMarketIndex];if(!market)return;
  $("chartTitle").textContent=cleanPublicText(market.name,50)+" CHART";
+ $("chartLatestLabel").textContent=cleanPublicText(market.name,50);
  $("chartLatestResult").innerHTML=renderMainResult(market.result||"—");
  $("panelChartToggle").classList.toggle("selected",chartViewMode==="panel");
  $("jodiChartToggle").classList.toggle("selected",chartViewMode==="jodi");
