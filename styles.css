@@ -1530,13 +1530,13 @@ body.chart-page-mode .chart-fullscreen .dialog-head{padding-top:8px}
 
 /* Disclaimer panel at the bottom of the public website. */
 .disclaimer-section{
-  margin:8px 0 18px;
+  margin:8px 0 0;
   padding:18px 16px;
   border:2px solid #D81B60;
   border-radius:15px;
-  background:linear-gradient(180deg,#FFF0D8 0%,#FFD8A8 100%);
+  background:linear-gradient(180deg,#FFF3E0 0%,#FFD8A8 100%);
   color:#38204f;
-  box-shadow:0 3px 12px rgba(142,14,40,.10);
+  box-shadow:0 2px 9px rgba(142,14,40,.07);
   text-align:center;
 }
 .disclaimer-section h2{
@@ -1558,3 +1558,41 @@ body.dark .disclaimer-section{
   color:#f4dced;
 }
 body.dark .disclaimer-section h2{color:#fff}
+
+
+/* Wide, readable weekly charts: keep rows compact and widen columns instead of stretching vertically. */
+.chart-fullscreen .chart-week-scroll{
+  overflow-x:auto!important;
+  overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  padding:4px 0 12px;
+}
+.chart-fullscreen .result-chart{
+  width:max-content!important;
+  min-width:900px!important;
+  table-layout:fixed;
+  border-spacing:3px;
+}
+.chart-fullscreen .result-chart .chart-date-heading,
+.chart-fullscreen .result-chart .chart-range-cell{width:112px;min-width:112px}
+.chart-fullscreen .result-chart th:not(.chart-date-heading){width:112px;min-width:112px}
+.chart-fullscreen .chart-day{
+  min-height:78px!important;
+  height:78px;
+  padding:4px 3px!important;
+}
+.chart-fullscreen .chart-day>small{font-size:10px!important;margin-bottom:4px!important}
+.chart-fullscreen .chart-digits{
+  grid-template-rows:repeat(3,15px)!important;
+  grid-template-columns:1fr 1.55fr 1fr;
+  font-size:12px!important;
+}
+.chart-fullscreen .chart-digits b{font-size:21px!important}
+.chart-fullscreen .chart-jodi-only{min-height:46px!important;font-size:24px!important}
+.chart-fullscreen .chart-range-cell strong{font-size:10px!important}
+.chart-fullscreen .chart-range-cell span{font-size:8px!important}
+@media(max-width:480px){
+  .chart-fullscreen .result-chart{min-width:900px!important}
+  .chart-fullscreen .chart-day{min-height:78px!important;height:78px}
+}
