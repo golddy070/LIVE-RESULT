@@ -180,6 +180,11 @@ function renderSelectedMarketChart(){
  $("jodiChartToggle").classList.toggle("selected",chartViewMode==="jodi");
  $("panelChartToggle").setAttribute("aria-pressed",String(chartViewMode==="panel"));
  $("jodiChartToggle").setAttribute("aria-pressed",String(chartViewMode==="jodi"));
+ document.querySelectorAll("#chartModeBottom [data-chart-mode]").forEach(button=>{
+  const selected=button.dataset.chartMode===chartViewMode;
+  button.classList.toggle("selected",selected);
+  button.setAttribute("aria-pressed",String(selected));
+ });
  $("allChartsContent").innerHTML=renderChartHistory(Array.isArray(market.chartHistory)?market.chartHistory:[]);
 }
 function chartRouteUrl(market,mode){
@@ -235,6 +240,12 @@ $("markets").addEventListener("click",e=>{const b=e.target.closest("[data-chart]
 $("pickerMarkets").addEventListener("click",e=>{const b=e.target.closest("[data-pick-chart]");if(!b)return;$("marketPicker").close();openChart(b.dataset.pickChart);});
 $("panelChartToggle").addEventListener("click",()=>{chartViewMode="panel";renderSelectedMarketChart();const m=markets[activeChartMarketIndex];if(m)history.replaceState(history.state||{},"",chartRouteUrl(m,chartViewMode));});
 $("jodiChartToggle").addEventListener("click",()=>{chartViewMode="jodi";renderSelectedMarketChart();const m=markets[activeChartMarketIndex];if(m)history.replaceState(history.state||{},"",chartRouteUrl(m,chartViewMode));});
+$("chartModeBottom").addEventListener("click",e=>{
+ const button=e.target.closest("[data-chart-mode]");if(!button)return;
+ chartViewMode=button.dataset.chartMode;
+ renderSelectedMarketChart();
+ const m=markets[activeChartMarketIndex];if(m)history.replaceState(history.state||{},"",chartRouteUrl(m,chartViewMode));
+});
 $("closeChart").addEventListener("click",closeChartPage);
 $("closePicker").addEventListener("click",()=>$("marketPicker").close());
 $("radialMenu").addEventListener("click",e=>{
