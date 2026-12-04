@@ -2217,3 +2217,8 @@ body.dark .chart-fullscreen .dialog-close{
   border-color:#D81B60!important;
   color:#fff!important;
 }
+
+
+/* LIVE UPDATE: enlarge result text by 4px; keep panel digits blue and only approved Jodis red. */
+.live-status{font-size:15px;color:var(--lr-royal)}
+.live-status .result-red{color:#e00016!important}
