@@ -272,6 +272,21 @@ setLanguage("en");
 const LIVE_RESULT_SUPABASE_URL="https://mazmpqbenduljkklkstm.supabase.co";
 const LIVE_RESULT_SUPABASE_KEY="sb_publishable_G4erXVdOECXxkCI6JpJvyQ_WSAq7aTX";
 function cleanPublicText(value,max=160){return String(value??"").replace(/[<>]/g,"").slice(0,max);}
+function applyPublishedTopBanner(banner){
+  const source=banner&&typeof banner==="object"?banner:{};
+  const bannerText=cleanPublicText(source.description,1200);
+  const bannerImage=typeof source.imageData==="string"&&/^data:image\/(?:jpeg|png|webp);base64,/.test(source.imageData)?source.imageData:"";
+  const bannerEl=$("topBanner"),bannerContent=$("topBannerContent");
+  bannerContent.replaceChildren();
+  if(bannerImage){const img=document.createElement("img");img.className="top-banner-photo";img.src=bannerImage;img.alt="Site banner";img.decoding="async";bannerContent.appendChild(img);}
+  if(bannerText){const p=document.createElement("p");p.className="top-banner-description";p.textContent=bannerText;bannerContent.appendChild(p);}
+  bannerEl.hidden=!(bannerText||bannerImage);
+  return {description:bannerText,imageData:bannerImage};
+}
+try{
+  const cachedBanner=JSON.parse(localStorage.getItem("lr-top-banner-cache")||"null");
+  if(cachedBanner)applyPublishedTopBanner(cachedBanner);
+}catch(error){console.warn("LIVE RESULT banner cache:",error.message);}
 async function loadPublishedLiveResult(){
   try{
     const response=await fetch(LIVE_RESULT_SUPABASE_URL+"/rest/v1/live_result_data?id=eq.1&select=data",{cache:"no-store",headers:{apikey:LIVE_RESULT_SUPABASE_KEY,Accept:"application/json"}});
@@ -314,14 +329,8 @@ async function loadPublishedLiveResult(){
       m.todaySlideDate=saved?normalizeDate(saved.date):null;
       m.todaySlide=saved?{title:cleanPublicText(saved.title,100),lead:cleanPublicText(saved.lead,180),line1:cleanPublicText(saved.line1,180),line2:cleanPublicText(saved.line2,180),line3:cleanPublicText(saved.line3,180)}:null;
     });
-    const banner=published.topBanner||{};
-    const bannerText=cleanPublicText(banner.description,1200);
-    const bannerImage=typeof banner.imageData==="string"&&/^data:image\/(?:jpeg|png|webp);base64,/.test(banner.imageData)?banner.imageData:"";
-    const bannerEl=$("topBanner"),bannerContent=$("topBannerContent");
-    bannerContent.replaceChildren();
-    if(bannerImage){const img=document.createElement("img");img.className="top-banner-photo";img.src=bannerImage;img.alt="Site banner";bannerContent.appendChild(img);}
-    if(bannerText){const p=document.createElement("p");p.className="top-banner-description";p.textContent=bannerText;bannerContent.appendChild(p);}
-    bannerEl.hidden=!(bannerText||bannerImage);
+    const bannerCache=applyPublishedTopBanner(published.topBanner||{});
+    try{localStorage.setItem("lr-top-banner-cache",JSON.stringify(bannerCache));}catch(error){console.warn("LIVE RESULT banner cache save:",error.message);}
     const cartoon=published.cartoon||{};
     const cartoonImage=typeof cartoon.imageData==="string"&&/^data:image\/(?:jpeg|png|webp);base64,/.test(cartoon.imageData)?cartoon.imageData:"";
     const cartoonBox=$("cartoonPlaceholder");
