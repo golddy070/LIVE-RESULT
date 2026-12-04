@@ -2164,3 +2164,29 @@ body.dark .chart-fullscreen .result-chart tbody tr:has(.chart-range-cell) .chart
 .market-actions .market-action-button{background:#0A194E!important;color:#fff!important;border:1px solid #D81B60!important;box-shadow:0 2px 5px rgba(10,25,78,.2)!important}
 .market-actions .market-action-button:hover{background:#142967!important;filter:brightness(1.06)}
 .market-actions{margin-top:10px!important;gap:9px!important}
+
+
+/* Market chart title panel: peach page-matched surface with clear separation
+   from the Panel Chart / Jodi Chart controls below it. */
+.chart-fullscreen .dialog-head{
+  margin:0 0 14px!important;
+  padding:12px 12px 15px!important;
+  background:linear-gradient(180deg,var(--lr-peach-top) 0%,var(--lr-peach-bottom) 100%)!important;
+  border:1px solid #E7A65D!important;
+  border-radius:12px!important;
+  box-shadow:0 3px 10px rgba(122,28,28,.10)!important;
+}
+.chart-fullscreen .dialog-head h2{
+  color:var(--lr-maroon)!important;
+}
+.chart-fullscreen .chart-head-summary{
+  margin-top:0!important;
+}
+body.dark .chart-fullscreen .dialog-head{
+  background:linear-gradient(180deg,#332b36 0%,#292538 100%)!important;
+  border-color:#b94b78!important;
+  box-shadow:none!important;
+}
+body.dark .chart-fullscreen .dialog-head h2{
+  color:#ffd1df!important;
+}
