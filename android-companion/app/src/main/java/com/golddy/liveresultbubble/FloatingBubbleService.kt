@@ -6,6 +6,8 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
+import android.content.ClipboardManager
+import android.webkit.JavascriptInterface
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.graphics.Color
@@ -149,6 +151,7 @@ class FloatingBubbleService : Service() {
             setBackgroundColor(Color.WHITE)
             settings.javaScriptEnabled=true; settings.domStorageEnabled=true; settings.databaseEnabled=true
             settings.cacheMode=WebSettings.LOAD_DEFAULT
+            addJavascriptInterface(ClipboardBridge(this@FloatingBubbleService), "AndroidClipboard")
             webViewClient=WebViewClient()
             webChromeClient=WebChromeClient()
         }
@@ -199,6 +202,17 @@ class FloatingBubbleService : Service() {
             windowManager?.addView(root,params)
             web.loadUrl("https://liveresult.in/quick-update.html?panel=1&v=6")
         } catch (_:Exception) { removeQuickPanel() }
+    }
+
+    private class ClipboardBridge(private val context: Context) {
+        @JavascriptInterface
+        fun pasteText(): String {
+            return try {
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                val clip = clipboard.primaryClip
+                if (clip != null && clip.itemCount > 0) clip.getItemAt(0).coerceToText(context)?.toString().orEmpty() else ""
+            } catch (_: Exception) { "" }
+        }
     }
 
     private fun removeQuickPanel() {
