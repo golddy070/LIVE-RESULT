@@ -140,53 +140,56 @@ class FloatingBubbleService : Service() {
             removeQuickPanel()
             return
         }
-        val web = WebView(this).apply {
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            settings.databaseEnabled = true
-            webViewClient = WebViewClient()
-            loadUrl("https://liveresult.in/quick-update.html?panel=1")
-        }
-        val header = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14), dp(8), dp(8), dp(8))
-            setBackgroundColor(0xFFD71920.toInt())
-            addView(TextView(this@FloatingBubbleService).apply {
-                text = "LIVE RESULT  •  QUICK UPDATE"
-                textSize = 14f
-                setTextColor(0xFFFFFFFF.toInt())
-                typeface = Typeface.DEFAULT_BOLD
-            }, LinearLayout.LayoutParams(0, dp(44), 1f))
-            addView(Button(this@FloatingBubbleService).apply {
-                text = "✕"
-                textSize = 18f
-                setTextColor(0xFFFFFFFF.toInt())
-                setBackgroundColor(0x00FFFFFF)
-                setOnClickListener { removeQuickPanel() }
-            }, LinearLayout.LayoutParams(dp(48), dp(44)))
-        }
-        val container = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(0xFFFFFFFF.toInt())
-            addView(header, LinearLayout.LayoutParams(-1, dp(60)))
-            addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
-            elevation = dp(12).toFloat()
-        }
+
         @Suppress("DEPRECATION")
         val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                    else WindowManager.LayoutParams.TYPE_PHONE
-        val width = minOf(dp(360), resources.displayMetrics.widthPixels - dp(24))
+        val width = minOf(dp(340), resources.displayMetrics.widthPixels - dp(20))
         val params = WindowManager.LayoutParams(
-            width, dp(470), type,
+            width, dp(350), type,
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.CENTER
         }
-        quickPanel = container
+
+        val web = WebView(this).apply {
+            setBackgroundColor(android.graphics.Color.TRANSPARENT)
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.databaseEnabled = true
+            settings.cacheMode = android.webkit.WebSettings.LOAD_DEFAULT
+            webViewClient = WebViewClient()
+        }
+        // Drag the compact card by touching its LIVE RESULT heading area.
+        web.setOnTouchListener { _, event ->
+            when (event.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    if (event.y <= dp(64)) {
+                        startX = params.x
+                        startY = params.y
+                        touchX = event.rawX
+                        touchY = event.rawY
+                        true
+                    } else false
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (event.rawY != touchY || event.rawX != touchX) {
+                        params.x = startX + (event.rawX - touchX).toInt()
+                        params.y = startY + (event.rawY - touchY).toInt()
+                        try { windowManager?.updateViewLayout(quickPanel, params) } catch (_: Exception) {}
+                    }
+                    true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> true
+                else -> false
+            }
+        }
+
+        quickPanel = web
         try {
-            windowManager?.addView(container, params)
+            windowManager?.addView(web, params)
+            web.loadUrl("https://liveresult.in/quick-update.html?panel=1")
         } catch (e: Exception) {
             quickPanel = null
             web.destroy()
