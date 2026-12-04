@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d71920">
+<title>LIVE RESULT — Quick Update</title>
+<style>
+:root{color-scheme:light;--red:#d71920;--ink:#171717;--muted:#6b7280;--line:#e5e7eb}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;background:#f4f5f7;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+main{width:min(100%,420px);padding:22px;border-radius:20px;background:#fff;box-shadow:0 12px 40px #1112}
+h1{margin:0 0 18px;text-align:center;font-size:23px;font-weight:900;letter-spacing:.4px}
+select,input{width:100%;height:58px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:0 15px;font-size:19px;font-weight:800;color:var(--ink);outline:none}
+select{margin-bottom:12px}input{text-align:center;letter-spacing:1px;font-variant-numeric:tabular-nums}
+select:focus,input:focus{border-color:var(--red);box-shadow:0 0 0 3px #d719201c}
+button{width:100%;height:58px;margin-top:14px;border:0;border-radius:12px;background:var(--red);color:#fff;font-size:18px;font-weight:900;letter-spacing:.5px}
+button:disabled{opacity:.65}
+#status{min-height:18px;margin:10px 0 0;text-align:center;color:var(--muted);font-size:13px;font-weight:700}
+#login{display:none;text-align:center;color:var(--muted);line-height:1.5}
+#login a{color:var(--red);font-weight:800}
+</style>
+</head>
+<body>
+<main>
+<h1>LIVE RESULT</h1>
+<section id="quick" hidden>
+<select id="market" aria-label="Select market" required></select>
+<input id="result" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" maxlength="10" placeholder="000-00-000" aria-label="Result" required>
+<button id="submit" type="button">SUBMIT</button>
+<p id="status" role="status" aria-live="polite"></p>
+</section>
+<section id="login">Admin login required.<br><a href="admin.html">Open admin login</a>, then return here.</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="quick-update.js?v=1"></script>
+</body>
+</html>
