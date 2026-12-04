@@ -17,6 +17,10 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.TextView
+import android.widget.LinearLayout
+import android.widget.Button
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.provider.Settings
 import android.content.Context
 import android.content.pm.ServiceInfo
@@ -24,6 +28,7 @@ import android.content.pm.ServiceInfo
 class FloatingBubbleService : Service() {
     private var windowManager: WindowManager? = null
     private var bubble: View? = null
+    private var quickPanel: View? = null
     private var startX = 0
     private var startY = 0
     private var touchX = 0f
@@ -120,7 +125,7 @@ class FloatingBubbleService : Service() {
                 }
                 MotionEvent.ACTION_UP -> {
                     val moved = kotlin.math.abs(event.rawX - touchX) > dp(8) || kotlin.math.abs(event.rawY - touchY) > dp(8)
-                    if (!moved) openQuickUpdate()
+                    if (!moved) showQuickPanel()
                     true
                 }
                 else -> false
@@ -130,15 +135,73 @@ class FloatingBubbleService : Service() {
         windowManager?.addView(view, params)
     }
 
-    private fun openQuickUpdate() {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://liveresult.in/quick-update.html"))
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        startActivity(intent)
+    private fun showQuickPanel() {
+        if (quickPanel != null) {
+            removeQuickPanel()
+            return
+        }
+        val web = WebView(this).apply {
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.databaseEnabled = true
+            webViewClient = WebViewClient()
+            loadUrl("https://liveresult.in/quick-update.html?panel=1")
+        }
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(8), dp(8), dp(8))
+            setBackgroundColor(0xFFD71920.toInt())
+            addView(TextView(this@FloatingBubbleService).apply {
+                text = "LIVE RESULT  •  QUICK UPDATE"
+                textSize = 14f
+                setTextColor(0xFFFFFFFF.toInt())
+                typeface = Typeface.DEFAULT_BOLD
+            }, LinearLayout.LayoutParams(0, dp(44), 1f))
+            addView(Button(this@FloatingBubbleService).apply {
+                text = "✕"
+                textSize = 18f
+                setTextColor(0xFFFFFFFF.toInt())
+                setBackgroundColor(0x00FFFFFF)
+                setOnClickListener { removeQuickPanel() }
+            }, LinearLayout.LayoutParams(dp(48), dp(44)))
+        }
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(0xFFFFFFFF.toInt())
+            addView(header, LinearLayout.LayoutParams(-1, dp(60)))
+            addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
+            elevation = dp(12).toFloat()
+        }
+        @Suppress("DEPRECATION")
+        val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                   else WindowManager.LayoutParams.TYPE_PHONE
+        val width = minOf(dp(360), resources.displayMetrics.widthPixels - dp(24))
+        val params = WindowManager.LayoutParams(
+            width, dp(470), type,
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.CENTER
+        }
+        quickPanel = container
+        try {
+            windowManager?.addView(container, params)
+        } catch (e: Exception) {
+            quickPanel = null
+            web.destroy()
+        }
+    }
+
+    private fun removeQuickPanel() {
+        quickPanel?.let { try { windowManager?.removeView(it) } catch (_: Exception) {} }
+        quickPanel = null
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     override fun onDestroy() {
+        removeQuickPanel()
         bubble?.let { try { windowManager?.removeView(it) } catch (_: Exception) {} }
         bubble = null
         super.onDestroy()
