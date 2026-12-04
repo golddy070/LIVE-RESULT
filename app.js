@@ -34,6 +34,7 @@ function marketIsVisible(m,now){
   const windowStart=(open-10+1440)%1440;
   const duration=(close-open+1440)%1440;
   const elapsed=(nowMinutes-windowStart+1440)%1440;
+  if(String(m.name||"").trim().toUpperCase()==="MAIN BAZAR")return elapsed<=(120-windowStart+1440)%1440;
   return elapsed<=duration+40;
 }
 function renderScheduledContent(){
