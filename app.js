@@ -140,7 +140,7 @@ function chartParts(value){
 function isHolidayValue(value){return /^(?:HOLIDAY|\*{3,}|#{3,}|BAND)$/i.test(String(value||"").trim());}
 const RED_JODI_VALUES=new Set(["11","16","22","27","33","38","44","49","50","55","61","66","72","77","83","88","94","99","00","05"]);
 function isRedJodi(value){return RED_JODI_VALUES.has(String(value||"").trim());}
-function renderMainResult(value){const clean=cleanPublicText(value,40);if(isHolidayValue(clean))return '<span class="holiday-star" aria-label="Holiday">★</span>';const p=chartParts(clean);if(p.jodi)return clean.replace(p.jodi,'<span class="result-red">'+p.jodi+'</span>');return clean;}
+function renderMainResult(value){const clean=cleanPublicText(value,40);if(isHolidayValue(clean))return '<span class="holiday-star" aria-label="Holiday">★</span>';const p=chartParts(clean);if(p.open&&p.jodi&&p.close&&isRedJodi(p.jodi))return p.open+'-<span class="result-red">'+p.jodi+'</span>-'+p.close;return clean;}
 let activeChartMarketIndex=0;
 let chartViewMode="panel";
 function chartDateObject(iso){return new Date(String(iso)+"T12:00:00");}
