@@ -7,6 +7,12 @@ let liveState=null;
 const LAST_MARKET_KEY="lr-quick-update-last-market";
 function indiaDate(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
 function indiaTime(){return new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date());}
+function marketResultDate(m){
+ const today=indiaDate();
+ if(String(m?.name||"").trim().toUpperCase()!=="MAIN BAZAR"||indiaTime()>"02:00")return today;
+ const [year,month,day]=today.split("-").map(Number);
+ return new Date(Date.UTC(year,month-1,day-1)).toISOString().slice(0,10);
+}
 function marketTime(m){return String(m.closeTime||m.openTime||"23:59").slice(0,5);}
 function orderedMarkets(markets){return markets.filter(m=>m.active!==false).slice().sort((a,b)=>marketTime(a).localeCompare(marketTime(b))||String(a.name).localeCompare(String(b.name)));}
 function chooseNextByClock(markets){const list=orderedMarkets(markets);if(!list.length)return "";const now=indiaTime();return (list.find(m=>marketTime(m)>=now)||list[0]).id;}
@@ -93,7 +99,7 @@ finally{button.disabled=false;button.textContent="SIGN IN";}
 });
 async function publishResult(){const marketId=$("market").value;const value=$("result").value.trim();const validNumber=/^\d{3}-\d{1,2}(?:-\d{3})?$/.test(value);const validText=/[^\d\s-]/.test(value)&&value.length<=40;if(!marketId||(!validNumber&&!validText)){showStatus("Enter a valid number result or a holiday message (up to 40 characters).");$("result").focus();return;}const button=$("submit");if(button.disabled)return;button.disabled=true;showStatus("Saving…");try{
 const state=await readState();const market=state.markets?.find(m=>m.id===marketId);if(!market)throw new Error("Selected market no longer exists.");
-const date=indiaDate();market.result=value;market.resultDate=date;market.chartHistory=Array.isArray(market.chartHistory)?market.chartHistory:[];
+const date=marketResultDate(market);market.result=value;market.resultDate=date;market.chartHistory=Array.isArray(market.chartHistory)?market.chartHistory:[];
 const record={date,value,notes:"Added from LIVE RESULT Quick Update"};const existing=market.chartHistory.findIndex(r=>r.date===date);if(existing>=0)market.chartHistory[existing]={...market.chartHistory[existing],...record};else market.chartHistory.push(record);
 const {error}=await sb.from("live_result_data").upsert({id:1,data:state,updated_at:new Date().toISOString()},{onConflict:"id"});if(error)throw error;
 const check=await sb.from("live_result_data").select("updated_at").eq("id",1).single();if(check.error)throw check.error;
