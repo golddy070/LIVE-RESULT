@@ -15,6 +15,11 @@ const markets=[
   {name:"RAJDHANI NIGHT",openTime:"21:25",closeTime:"23:40",result:"—",todaySlideDate:null,todaySlide:null},
   {name:"MAIN BAZAR",openTime:"21:50",closeTime:"00:10",result:"—",todaySlideDate:null,todaySlide:null}
 ];
+// Restore the last published market list immediately, before the network request completes.
+try{
+  const cachedMarkets=JSON.parse(localStorage.getItem("lr-markets-cache")||"null");
+  if(Array.isArray(cachedMarkets)&&cachedMarkets.length)markets.splice(0,markets.length,...cachedMarkets);
+}catch(error){console.warn("LIVE RESULT market cache:",error.message);}
 const IST_ZONE="Asia/Kolkata";
 function istParts(){
   const parts=new Intl.DateTimeFormat("en-GB",{timeZone:IST_ZONE,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
@@ -207,8 +212,10 @@ function openChart(index,mode="panel",fromUrl=false){
 function restoreChartRoute(){
  const params=new URLSearchParams(location.search),marketId=params.get("chart");
  if(!marketId)return;
- const index=markets.findIndex(m=>String(m.id)===marketId);
- if(index>=0)openChart(index,params.get("mode")||"panel",true);
+ const matchedIndex=markets.findIndex(m=>String(m.id)===marketId);
+ const fallbackIndex=/^\\d+$/.test(marketId)?Number(marketId):-1;
+ const index=matchedIndex>=0?matchedIndex:fallbackIndex;
+ if(index>=0&&index<markets.length)openChart(index,params.get("mode")||"panel",true);
 }
 function closeChartPage(){
  if(history.state&&history.state.chartView){history.back();return;}
@@ -282,6 +289,7 @@ async function loadPublishedLiveResult(){
         daysPerWeek:Number(saved.daysPerWeek)===6?6:7,
         chartHistory:Array.isArray(saved.chartHistory)?saved.chartHistory.map(r=>({date:cleanPublicText(r.date,10),value:cleanPublicText(r.value,300),notes:cleanPublicText(r.notes,500)})):[],heroHighlightColor:["gold","red","blue","green","purple"].includes(saved.heroHighlightColor)?saved.heroHighlightColor:""
       }));
+      try{localStorage.setItem("lr-markets-cache",JSON.stringify(savedMarkets));}catch(error){console.warn("LIVE RESULT market cache:",error.message);}
       markets.splice(0,markets.length,...savedMarkets);
     }
     const today=istParts(),todayKey=today.year+"-"+today.month+"-"+today.day;
@@ -387,5 +395,7 @@ renderScheduledContent=function(){
     return '<article class="market-slide"><h3 class="slide-market-name">'+cleanPublicText(m.name,50)+'</h3><div class="slide-single-digits">'+data.singles.join(" &nbsp; ")+'</div><div class="slide-pairs">'+pairRows+'</div></article>';
   }).join("");
 };
+// Re-open a shared/refreshed chart URL immediately from the cached market list.
+restoreChartRoute();
 loadPublishedLiveResult();
 setInterval(loadPublishedLiveResult,30000);
