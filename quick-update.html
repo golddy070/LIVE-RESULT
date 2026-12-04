@@ -21,6 +21,11 @@ h1{margin:0 0 18px;text-align:center;font-size:23px;font-weight:900;letter-spaci
 #market{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 input{width:100%;height:58px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:0 15px;font-size:19px;font-weight:800;color:var(--ink);outline:none;text-align:center;letter-spacing:1px;font-variant-numeric:tabular-nums}
 input:focus{border-color:var(--red);box-shadow:0 0 0 3px #d719201c}
+#resultWrap{display:flex;gap:8px;align-items:stretch}
+#resultWrap #result{flex:1;min-width:0;width:0}
+#pasteButton{flex:0 0 76px;height:58px;border:1.5px solid var(--red);border-radius:12px;background:#fff0f0;color:var(--red);font-size:14px;font-weight:900}
+#pasteButton:active{background:#ffdede}
+#pasteButton:disabled{opacity:.6}
 #submit{width:100%;height:58px;margin-top:14px;border:0;border-radius:12px;background:var(--red);color:#fff;font-size:18px;font-weight:900;letter-spacing:.5px}
 #submit:disabled{opacity:.65}
 #status{min-height:18px;margin:10px 0 0;text-align:center;color:var(--muted);font-size:13px;font-weight:700}
@@ -30,6 +35,7 @@ html.panel-mode,html.panel-mode body{width:100%;height:100%;min-height:0;margin:
 html.panel-mode main{width:100%;min-height:100%;margin:0;padding:14px 14px 42px;border-radius:0;box-shadow:none;background:#fff}
 html.panel-mode h1{font-size:20px;margin:0 0 12px}
 html.panel-mode #marketToggle,html.panel-mode input{height:50px}
+html.panel-mode #pasteButton{height:50px;flex-basis:70px}
 html.panel-mode #submit{height:52px;margin-top:10px}
 html.panel-mode .market-picker{margin-bottom:9px}
 html.panel-mode #status{margin-top:8px}
@@ -47,7 +53,10 @@ html.panel-mode #login input{margin:0}
 <div id="marketMenu" role="listbox" aria-label="Markets" hidden></div>
 <select id="market" aria-label="Selected market" tabindex="-1"></select>
 </div>
+<div id="resultWrap">
 <input id="result" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" maxlength="10" placeholder="000-00-000" aria-label="Result" required>
+<button id="pasteButton" type="button" aria-label="Paste result from clipboard">PASTE</button>
+</div>
 <button id="submit" type="button">SUBMIT</button>
 <p id="status" role="status" aria-live="polite"></p>
 </section>
@@ -71,7 +80,7 @@ html.panel-mode #login input{margin:0}
     document.body.appendChild(s);
   }
   function loadApp(){
-    addScript("quick-update.js?v=7", function(){}, function(){
+    addScript("quick-update.js?v=8", function(){}, function(){
       var msg=document.getElementById("loginMessage");
       if(msg) msg.textContent="Quick Update could not load. Please check your internet connection.";
     });
