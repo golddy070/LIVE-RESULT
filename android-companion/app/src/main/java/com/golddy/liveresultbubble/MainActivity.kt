@@ -32,7 +32,7 @@ class MainActivity : Activity() {
             typeface = android.graphics.Typeface.DEFAULT_BOLD
         })
         layout.addView(TextView(this).apply {
-            text = "Enable the floating bubble. It stays above other apps and opens the Quick Result page in Chrome when tapped. Sign in to the admin website in Chrome first."
+            text = "Enable the floating bubble. Tap LIVE to open the compact Quick Update panel over any app. You can sign in inside the panel the first time."
             textSize = 16f
             gravity = Gravity.CENTER
             setPadding(0, 0, 0, 28)
