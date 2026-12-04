@@ -1,5 +1,5 @@
 const SUPABASE_URL="https://mazmpqbenduljkklkstm.supabase.co";
-const SUPABASE_KEY="sb_publishable_G4erXVdOECXxkCIJpJvyQ_WSAq7aTX";
+const SUPABASE_KEY="sb_publishable_G4erXVdOECXxkCI6JpJvyQ_WSAq7aTX";
 const ADMIN_EMAIL="golddy070@gmail.com";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
