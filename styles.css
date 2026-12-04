@@ -2222,3 +2222,9 @@ body.dark .chart-fullscreen .dialog-close{
 /* LIVE UPDATE: enlarge result text by 4px; keep panel digits blue and only approved Jodis red. */
 .live-status{font-size:15px;color:var(--lr-royal)}
 .live-status .result-red{color:#e00016!important}
+
+
+/* LIVE UPDATE result figures: +4px readability and a slightly taller market row. */
+.live-row{min-height:96px;padding:16px 17px}
+.live-status{font-size:19px;line-height:1.25}
+@media(max-width:380px){.live-row{min-height:88px;padding:14px 12px}.live-status{font-size:19px}}
