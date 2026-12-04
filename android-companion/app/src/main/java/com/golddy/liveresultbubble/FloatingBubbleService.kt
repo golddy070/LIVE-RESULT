@@ -39,6 +39,7 @@ class FloatingBubbleService : Service() {
     private var quickPanel: View? = null
     private var panelWebView: WebView? = null
     private var panelParams: WindowManager.LayoutParams? = null
+    private var removeTarget: View? = null
     private var startX = 0
     private var startY = 0
     private var touchX = 0f
@@ -90,17 +91,69 @@ class FloatingBubbleService : Service() {
         view.setOnTouchListener { v, event ->
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> { startX=params.x; startY=params.y; touchX=event.rawX; touchY=event.rawY; true }
-                MotionEvent.ACTION_MOVE -> { params.x=startX+(event.rawX-touchX).toInt(); params.y=startY+(event.rawY-touchY).toInt(); windowManager?.updateViewLayout(v,params); true }
-                MotionEvent.ACTION_UP -> {
-                    val moved = kotlin.math.abs(event.rawX-touchX)>dp(8) || kotlin.math.abs(event.rawY-touchY)>dp(8)
-                    if (!moved) showQuickPanel()
+                MotionEvent.ACTION_MOVE -> {
+                    params.x=startX+(event.rawX-touchX).toInt()
+                    params.y=startY+(event.rawY-touchY).toInt()
+                    windowManager?.updateViewLayout(v,params)
+                    showRemoveTarget()
                     true
                 }
+                MotionEvent.ACTION_UP -> {
+                    val moved = kotlin.math.abs(event.rawX-touchX)>dp(8) || kotlin.math.abs(event.rawY-touchY)>dp(8)
+                    val droppedOnRemove = isOverRemoveTarget(event.rawX,event.rawY)
+                    hideRemoveTarget()
+                    if (droppedOnRemove) {
+                        getSharedPreferences("bubble",Context.MODE_PRIVATE).edit().putBoolean("enabled",false).apply()
+                        stopSelf()
+                    } else if (!moved) showQuickPanel()
+                    true
+                }
+                MotionEvent.ACTION_CANCEL -> { hideRemoveTarget(); true }
                 else -> false
             }
         }
         bubble=view; bubbleParams=params
         windowManager?.addView(view,params)
+    }
+
+    private fun showRemoveTarget() {
+        if (removeTarget != null) return
+        val target = TextView(this).apply {
+            text = "✕  REMOVE"
+            textSize = 15f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            background = GradientDrawable().apply {
+                setColor(0xFFD71920.toInt())
+                cornerRadius = dp(28).toFloat()
+                setStroke(dp(2),Color.WHITE)
+            }
+            elevation = dp(12).toFloat()
+        }
+        val params = WindowManager.LayoutParams(dp(156),dp(54),overlayType(),
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT).apply {
+            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            y = dp(28)
+        }
+        try {
+            windowManager?.addView(target,params)
+            removeTarget = target
+        } catch (_:Exception) { removeTarget = null }
+    }
+
+    private fun isOverRemoveTarget(rawX:Float,rawY:Float):Boolean {
+        val screenW = resources.displayMetrics.widthPixels
+        val screenH = resources.displayMetrics.heightPixels
+        return rawY >= screenH - dp(110) &&
+            rawX >= (screenW / 2f - dp(100)) &&
+            rawX <= (screenW / 2f + dp(100))
+    }
+
+    private fun hideRemoveTarget() {
+        removeTarget?.let { try { windowManager?.removeView(it) } catch (_:Exception) {} }
+        removeTarget = null
     }
 
     private fun showQuickPanel() {
@@ -225,6 +278,7 @@ class FloatingBubbleService : Service() {
     private fun dp(value:Int):Int=(value*resources.displayMetrics.density).toInt()
 
     override fun onDestroy() {
+        hideRemoveTarget()
         removeQuickPanel()
         bubble?.let { try { windowManager?.removeView(it) } catch (_:Exception) {} }
         bubble=null; bubbleParams=null
