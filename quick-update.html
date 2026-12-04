@@ -26,9 +26,16 @@ input:focus{border-color:var(--red);box-shadow:0 0 0 3px #d719201c}
 #status{min-height:18px;margin:10px 0 0;text-align:center;color:var(--muted);font-size:13px;font-weight:700}
 #login{display:none;text-align:center;color:var(--muted);line-height:1.5}
 #login a{color:var(--red);font-weight:800}
+html.panel-mode body{padding:0;background:transparent;min-height:100vh}
+html.panel-mode main{width:100%;padding:18px;border-radius:22px;box-shadow:0 8px 24px #0002}
+html.panel-mode h1{font-size:22px;margin:0 0 14px}
+html.panel-mode #marketToggle,html.panel-mode input{height:52px}
+html.panel-mode #submit{height:54px;margin-top:12px}
+html.panel-mode .market-picker{margin-bottom:10px}
 </style>
 </head>
 <body>
+<script>if(new URLSearchParams(location.search).has('panel'))document.documentElement.classList.add('panel-mode');</script>
 <main>
 <h1>LIVE RESULT</h1>
 <section id="quick" hidden>
@@ -44,6 +51,6 @@ input:focus{border-color:var(--red);box-shadow:0 0 0 3px #d719201c}
 <section id="login">Admin login required.<br><a href="admin.html">Open admin login</a>, then return here.</section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="quick-update.js?v=3"></script>
+<script src="quick-update.js?v=4"></script>
 </body>
 </html>
