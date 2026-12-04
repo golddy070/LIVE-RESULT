@@ -91,8 +91,9 @@ class FloatingBubbleService : Service() {
             elevation = 12f
             contentDescription = "Open LIVE RESULT quick update"
         }
+        @Suppress("DEPRECATION")
         val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-                   else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
+                   else WindowManager.LayoutParams.TYPE_PHONE
         val params = WindowManager.LayoutParams(
             dp(58), dp(58), type,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
