@@ -51,7 +51,7 @@ html.panel-mode #login input{margin:0}
 <button id="submit" type="button">SUBMIT</button>
 <p id="status" role="status" aria-live="polite"></p>
 </section>
-<section id="login" hidden>
+<section id="login">
 <p style="margin:0 0 12px;text-align:center;font-weight:800">Admin sign in</p>
 <form id="quickLoginForm" style="display:grid;gap:10px">
 <input id="loginEmail" type="email" autocomplete="username" placeholder="Admin email" aria-label="Admin email" required>
@@ -61,7 +61,34 @@ html.panel-mode #login input{margin:0}
 <p id="loginMessage" role="status" style="min-height:18px;margin:10px 0 0;text-align:center;color:#6b7280;font-size:13px;font-weight:700"></p>
 </section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="quick-update.js?v=6"></script>
+<script>
+(function(){
+  function addScript(src, ok, fail){
+    var s=document.createElement("script");
+    s.src=src;
+    s.onload=ok;
+    s.onerror=fail;
+    document.body.appendChild(s);
+  }
+  function loadApp(){
+    addScript("quick-update.js?v=7", function(){}, function(){
+      var msg=document.getElementById("loginMessage");
+      if(msg) msg.textContent="Quick Update could not load. Please check your internet connection.";
+    });
+  }
+  addScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", function(){
+    if(window.supabase) loadApp();
+    else addScript("https://unpkg.com/@supabase/supabase-js@2", function(){
+      if(window.supabase) loadApp();
+      else document.getElementById("loginMessage").textContent="Sign-in service could not load.";
+    }, function(){document.getElementById("loginMessage").textContent="Sign-in service could not load.";});
+  }, function(){
+    addScript("https://unpkg.com/@supabase/supabase-js@2", function(){
+      if(window.supabase) loadApp();
+      else document.getElementById("loginMessage").textContent="Sign-in service could not load.";
+    }, function(){document.getElementById("loginMessage").textContent="Sign-in service could not load.";});
+  });
+})();
+</script>
 </body>
 </html>
