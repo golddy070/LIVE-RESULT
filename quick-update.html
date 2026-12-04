@@ -48,9 +48,17 @@ html.panel-mode .market-picker{margin-bottom:10px}
 <button id="submit" type="button">SUBMIT</button>
 <p id="status" role="status" aria-live="polite"></p>
 </section>
-<section id="login">Admin login required.<br><a href="admin.html">Open admin login</a>, then return here.</section>
+<section id="login" hidden>
+<p style="margin:0 0 12px;text-align:center;font-weight:800">Admin sign in</p>
+<form id="quickLoginForm" style="display:grid;gap:10px">
+<input id="loginEmail" type="email" autocomplete="username" placeholder="Admin email" aria-label="Admin email" required>
+<input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
+<button id="loginSubmit" type="submit" style="width:100%;height:54px;border:0;border-radius:12px;background:#d71920;color:white;font-size:17px;font-weight:900">SIGN IN</button>
+</form>
+<p id="loginMessage" role="status" style="min-height:18px;margin:10px 0 0;text-align:center;color:#6b7280;font-size:13px;font-weight:700"></p>
+</section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="quick-update.js?v=4"></script>
+<script src="quick-update.js?v=5"></script>
 </body>
 </html>
