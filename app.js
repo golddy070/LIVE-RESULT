@@ -15,6 +15,7 @@ const markets=[
   {name:"RAJDHANI NIGHT",openTime:"21:25",closeTime:"23:40",result:"—",todaySlideDate:null,todaySlide:null},
   {name:"MAIN BAZAR",openTime:"21:50",closeTime:"00:10",result:"—",todaySlideDate:null,todaySlide:null}
 ];
+const RED_JODI_VALUES=new Set(["11","16","22","27","33","38","44","49","50","55","61","66","72","77","83","88","94","99","00","05"]);
 // Restore the last published market list immediately, before the network request completes.
 try{
   const cachedMarkets=JSON.parse(localStorage.getItem("lr-markets-cache")||"null");
@@ -138,7 +139,6 @@ function chartParts(value){
   return {open,jodi,close};
 }
 function isHolidayValue(value){return /^(?:HOLIDAY|\*{3,}|#{3,}|BAND)$/i.test(String(value||"").trim());}
-const RED_JODI_VALUES=new Set(["11","16","22","27","33","38","44","49","50","55","61","66","72","77","83","88","94","99","00","05"]);
 function isRedJodi(value){return RED_JODI_VALUES.has(String(value||"").trim());}
 function renderMainResult(value){const clean=cleanPublicText(value,40);if(isHolidayValue(clean))return '<span class="holiday-star" aria-label="Holiday">★</span>';const p=chartParts(clean);if(p.open&&p.jodi&&p.close&&isRedJodi(p.jodi))return p.open+'-<span class="result-red">'+p.jodi+'</span>-'+p.close;return clean;}
 let activeChartMarketIndex=0;
