@@ -5,31 +5,38 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.IBinder
+import android.provider.Settings
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
-import android.widget.TextView
-import android.widget.LinearLayout
-import android.widget.Button
-import android.widget.FrameLayout
+import android.view.Window
+import android.webkit.WebChromeClient
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.provider.Settings
-import android.content.Context
-import android.content.pm.ServiceInfo
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
 
 class FloatingBubbleService : Service() {
     private var windowManager: WindowManager? = null
     private var bubble: View? = null
+    private var bubbleParams: WindowManager.LayoutParams? = null
     private var quickPanel: View? = null
+    private var panelWebView: WebView? = null
+    private var panelParams: WindowManager.LayoutParams? = null
     private var startX = 0
     private var startY = 0
     private var touchX = 0f
@@ -44,232 +51,171 @@ class FloatingBubbleService : Service() {
     }
 
     private fun startAsForeground() {
-        val openApp = PendingIntent.getActivity(
-            this, 0, Intent(this, MainActivity::class.java),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        val notification = if (Build.VERSION.SDK_INT >= 26) {
-            Notification.Builder(this, channelId)
-                .setSmallIcon(android.R.drawable.ic_dialog_info)
-                .setContentTitle("LIVE RESULT bubble is active")
-                .setContentText("Tap the red LIVE bubble to update a result")
-                .setContentIntent(openApp)
-                .setOngoing(true)
-                .build()
-        } else {
-            @Suppress("DEPRECATION")
-            Notification.Builder(this)
-                .setSmallIcon(android.R.drawable.ic_dialog_info)
-                .setContentTitle("LIVE RESULT bubble is active")
-                .setOngoing(true)
-                .build()
-        }
-        if (Build.VERSION.SDK_INT >= 34) {
-            startForeground(101, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
-        } else {
-            startForeground(101, notification)
-        }
+        val openApp = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val notification = Notification.Builder(this, channelId)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle("LIVE RESULT bubble is active")
+            .setContentText("Tap the red LIVE bubble to update a result")
+            .setContentIntent(openApp).setOngoing(true).build()
+        if (Build.VERSION.SDK_INT >= 34) startForeground(101, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        else startForeground(101, notification)
     }
 
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
             val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            manager.createNotificationChannel(
-                NotificationChannel(channelId, "LIVE RESULT floating bubble", NotificationManager.IMPORTANCE_LOW)
-            )
+            manager.createNotificationChannel(NotificationChannel(channelId, "LIVE RESULT floating bubble", NotificationManager.IMPORTANCE_LOW))
         }
     }
+
+    private fun overlayType(): Int =
+        if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+        else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
 
     private fun showBubble() {
         if (bubble != null) return
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         val view = TextView(this).apply {
-            text = "LIVE"
-            textSize = 13f
-            setTextColor(0xFFFFFFFF.toInt())
-            gravity = Gravity.CENTER
-            typeface = Typeface.DEFAULT_BOLD
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(0xFFD71920.toInt())
-                setStroke(2, 0xFFFFFFFF.toInt())
-            }
-            elevation = 12f
-            contentDescription = "Open LIVE RESULT quick update"
+            text = "LIVE"; textSize = 13f; setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER; typeface = Typeface.DEFAULT_BOLD
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFFD71920.toInt()); setStroke(dp(2), Color.WHITE) }
+            elevation = dp(8).toFloat(); contentDescription = "Open LIVE RESULT quick update"
         }
-        @Suppress("DEPRECATION")
-        val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-                   else WindowManager.LayoutParams.TYPE_PHONE
-        val params = WindowManager.LayoutParams(
-            dp(58), dp(58), type,
+        val params = WindowManager.LayoutParams(dp(58), dp(58), overlayType(),
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-            PixelFormat.TRANSLUCENT
-        ).apply {
-            gravity = Gravity.TOP or Gravity.START
-            x = dp(14)
-            y = dp(180)
-        }
+            PixelFormat.TRANSLUCENT).apply { gravity = Gravity.TOP or Gravity.START; x = dp(14); y = dp(180) }
         view.setOnTouchListener { v, event ->
             when (event.action) {
-                MotionEvent.ACTION_DOWN -> {
-                    startX = params.x
-                    startY = params.y
-                    touchX = event.rawX
-                    touchY = event.rawY
-                    true
-                }
-                MotionEvent.ACTION_MOVE -> {
-                    params.x = startX + (event.rawX - touchX).toInt()
-                    params.y = startY + (event.rawY - touchY).toInt()
-                    windowManager?.updateViewLayout(v, params)
-                    true
-                }
+                MotionEvent.ACTION_DOWN -> { startX=params.x; startY=params.y; touchX=event.rawX; touchY=event.rawY; true }
+                MotionEvent.ACTION_MOVE -> { params.x=startX+(event.rawX-touchX).toInt(); params.y=startY+(event.rawY-touchY).toInt(); windowManager?.updateViewLayout(v,params); true }
                 MotionEvent.ACTION_UP -> {
-                    val moved = kotlin.math.abs(event.rawX - touchX) > dp(8) || kotlin.math.abs(event.rawY - touchY) > dp(8)
+                    val moved = kotlin.math.abs(event.rawX-touchX)>dp(8) || kotlin.math.abs(event.rawY-touchY)>dp(8)
                     if (!moved) showQuickPanel()
                     true
                 }
                 else -> false
             }
         }
-        bubble = view
-        windowManager?.addView(view, params)
+        bubble=view; bubbleParams=params
+        windowManager?.addView(view,params)
     }
 
     private fun showQuickPanel() {
-        if (quickPanel != null) {
-            removeQuickPanel()
-            return
-        }
-
-        @Suppress("DEPRECATION")
-        val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-                   else WindowManager.LayoutParams.TYPE_PHONE
-        val prefs = getSharedPreferences("floating_panel", Context.MODE_PRIVATE)
-        val screenW = resources.displayMetrics.widthPixels
-        val screenH = resources.displayMetrics.heightPixels
-        val width = prefs.getInt("width", minOf(dp(340), screenW - dp(20))).coerceIn(dp(250), screenW - dp(16))
-        val height = prefs.getInt("height", dp(350)).coerceIn(dp(250), screenH - dp(80))
-        val params = WindowManager.LayoutParams(
-            width, height, type,
+        if (quickPanel != null) { removeQuickPanel(); return }
+        val prefs=getSharedPreferences("floating_panel",Context.MODE_PRIVATE)
+        val dm=resources.displayMetrics
+        val screenW=dm.widthPixels; val screenH=dm.heightPixels
+        val minW=dp(250); val minH=dp(270)
+        val width=prefs.getInt("width",minOf(dp(340),screenW-dp(20))).coerceIn(minW,(screenW-dp(16)).coerceAtLeast(minW))
+        val height=prefs.getInt("height",dp(390)).coerceIn(minH,(screenH-dp(70)).coerceAtLeast(minH))
+        val bp=bubbleParams
+        val initialX=(bp?.x ?: dp(14)).coerceIn(0,(screenW-width).coerceAtLeast(0))
+        val initialY=((bp?.y ?: dp(180))+dp(68)).coerceIn(dp(24),(screenH-height-dp(24)).coerceAtLeast(dp(24)))
+        val params=WindowManager.LayoutParams(width,height,overlayType(),
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
-            PixelFormat.TRANSLUCENT
-        ).apply {
-            gravity = Gravity.CENTER
-        }
+            PixelFormat.TRANSLUCENT).apply {
+                gravity=Gravity.TOP or Gravity.START
+                x=initialX; y=initialY
+                softInputMode=WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+            }
 
-        val web = WebView(this).apply {
-            setBackgroundColor(android.graphics.Color.TRANSPARENT)
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            settings.databaseEnabled = true
-            settings.cacheMode = android.webkit.WebSettings.LOAD_DEFAULT
-            webViewClient = WebViewClient()
+        val card=LinearLayout(this).apply {
+            orientation=LinearLayout.VERTICAL
+            background=GradientDrawable().apply { setColor(Color.WHITE); cornerRadius=dp(18).toFloat(); setStroke(dp(1),0xFFE5E7EB.toInt()) }
+            clipToOutline=true
+            elevation=dp(16).toFloat()
         }
-
-        val root = FrameLayout(this).apply {
-            setBackgroundColor(android.graphics.Color.TRANSPARENT)
-            clipChildren = false
-            clipToPadding = false
-        }
-        root.addView(web, FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT,
-            FrameLayout.LayoutParams.MATCH_PARENT
-        ))
-
-        // Drag the panel by holding the top title strip.
-        web.setOnTouchListener { _, event ->
-            when (event.action) {
-                MotionEvent.ACTION_DOWN -> {
-                    if (event.y <= dp(64)) {
-                        startX = params.x
-                        startY = params.y
-                        touchX = event.rawX
-                        touchY = event.rawY
-                        true
-                    } else false
-                }
-                MotionEvent.ACTION_MOVE -> {
-                    if (event.rawY != touchY || event.rawX != touchX) {
-                        params.x = startX + (event.rawX - touchX).toInt()
-                        params.y = startY + (event.rawY - touchY).toInt()
-                        try { windowManager?.updateViewLayout(root, params) } catch (_: Exception) {}
-                    }
-                    true
-                }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> true
-                else -> false
+        val header=LinearLayout(this).apply {
+            orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL
+            setPadding(dp(14),0,dp(6),0)
+            background=GradientDrawable().apply {
+                setColor(0xFFD71920.toInt()); cornerRadii=floatArrayOf(dp(18).toFloat(),dp(18).toFloat(),dp(18).toFloat(),dp(18).toFloat(),0f,0f,0f,0f)
             }
         }
-
-        // Drag the bottom-right grip to freely resize the panel.
-        val resizeGrip = TextView(this).apply {
-            text = "◢"
-            textSize = 25f
-            gravity = Gravity.CENTER
-            setTextColor(0xFFFFFFFF.toInt())
-            background = GradientDrawable().apply {
-                setColor(0xCCB71C1C.toInt())
-                cornerRadius = dp(8).toFloat()
-            }
-            elevation = 20f
-            contentDescription = "Resize quick update panel"
+        val title=TextView(this).apply {
+            text="LIVE RESULT"; setTextColor(Color.WHITE); textSize=16f; typeface=Typeface.DEFAULT_BOLD
+            gravity=Gravity.CENTER_VERTICAL
         }
-        val gripSize = dp(38)
-        root.addView(resizeGrip, FrameLayout.LayoutParams(gripSize, gripSize, Gravity.BOTTOM or Gravity.END))
-        var initialWidth = width
-        var initialHeight = height
-        var resizeRawX = 0f
-        var resizeRawY = 0f
-        resizeGrip.setOnTouchListener { _, event ->
-            when (event.action) {
-                MotionEvent.ACTION_DOWN -> {
-                    initialWidth = params.width
-                    initialHeight = params.height
-                    resizeRawX = event.rawX
-                    resizeRawY = event.rawY
-                    true
-                }
+        header.addView(title,LinearLayout.LayoutParams(0,dp(48),1f))
+        val close=TextView(this).apply {
+            text="✕"; textSize=20f; typeface=Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE); gravity=Gravity.CENTER
+            contentDescription="Close quick update panel"
+        }
+        header.addView(close,LinearLayout.LayoutParams(dp(44),dp(48)))
+        card.addView(header,LinearLayout.LayoutParams(-1,dp(48)))
+
+        val web=WebView(this).apply {
+            setBackgroundColor(Color.WHITE)
+            settings.javaScriptEnabled=true; settings.domStorageEnabled=true; settings.databaseEnabled=true
+            settings.cacheMode=WebSettings.LOAD_DEFAULT
+            webViewClient=WebViewClient()
+            webChromeClient=WebChromeClient()
+        }
+        panelWebView=web
+        card.addView(web,LinearLayout.LayoutParams(-1,0,1f))
+
+        val root=FrameLayout(this).apply { clipChildren=false; clipToPadding=false }
+        root.addView(card,FrameLayout.LayoutParams(-1,-1))
+        val grip=TextView(this).apply {
+            text="◢"; textSize=22f; gravity=Gravity.CENTER; setTextColor(Color.WHITE)
+            background=GradientDrawable().apply { setColor(0xFFD71920.toInt()); cornerRadii=floatArrayOf(dp(10).toFloat(),0f,0f,0f,0f,0f,0f,0f) }
+            contentDescription="Resize quick update panel"
+        }
+        root.addView(grip,FrameLayout.LayoutParams(dp(34),dp(34),Gravity.BOTTOM or Gravity.END))
+
+        header.setOnTouchListener { _,e ->
+            when(e.action) {
+                MotionEvent.ACTION_DOWN -> { startX=params.x; startY=params.y; touchX=e.rawX; touchY=e.rawY; true }
                 MotionEvent.ACTION_MOVE -> {
-                    val maxW = screenW - dp(16)
-                    val maxH = screenH - dp(80)
-                    params.width = (initialWidth + (event.rawX - resizeRawX).toInt()).coerceIn(dp(250), maxW)
-                    params.height = (initialHeight + (event.rawY - resizeRawY).toInt()).coerceIn(dp(250), maxH)
-                    try { windowManager?.updateViewLayout(root, params) } catch (_: Exception) {}
+                    params.x=(startX+(e.rawX-touchX).toInt()).coerceIn(0,(screenW-params.width).coerceAtLeast(0))
+                    params.y=(startY+(e.rawY-touchY).toInt()).coerceIn(0,(screenH-params.height).coerceAtLeast(0))
+                    try { windowManager?.updateViewLayout(root,params) } catch (_:Exception) {}
                     true
                 }
-                MotionEvent.ACTION_UP -> {
-                    prefs.edit().putInt("width", params.width).putInt("height", params.height).apply()
+                else -> true
+            }
+        }
+        close.setOnClickListener { removeQuickPanel() }
+
+        var initialW=width; var initialH=height; var rawX=0f; var rawY=0f
+        grip.setOnTouchListener { _,e ->
+            when(e.action) {
+                MotionEvent.ACTION_DOWN -> { initialW=params.width; initialH=params.height; rawX=e.rawX; rawY=e.rawY; true }
+                MotionEvent.ACTION_MOVE -> {
+                    params.width=(initialW+(e.rawX-rawX).toInt()).coerceIn(minW,(screenW-dp(16)).coerceAtLeast(minW))
+                    params.height=(initialH+(e.rawY-rawY).toInt()).coerceIn(minH,(screenH-dp(70)).coerceAtLeast(minH))
+                    try { windowManager?.updateViewLayout(root,params) } catch (_:Exception) {}
                     true
                 }
+                MotionEvent.ACTION_UP -> { prefs.edit().putInt("width",params.width).putInt("height",params.height).apply(); true }
                 MotionEvent.ACTION_CANCEL -> true
                 else -> false
             }
         }
 
-        quickPanel = root
+        quickPanel=root; panelParams=params
         try {
-            windowManager?.addView(root, params)
-            web.loadUrl("https://liveresult.in/quick-update.html?panel=1")
-        } catch (e: Exception) {
-            quickPanel = null
-            web.destroy()
-        }
+            windowManager?.addView(root,params)
+            web.loadUrl("https://liveresult.in/quick-update.html?panel=1&v=6")
+        } catch (_:Exception) { removeQuickPanel() }
     }
 
     private fun removeQuickPanel() {
-        quickPanel?.let { try { windowManager?.removeView(it) } catch (_: Exception) {} }
-        quickPanel = null
+        quickPanel?.let { try { windowManager?.removeView(it) } catch (_:Exception) {} }
+        quickPanel=null; panelParams=null
+        panelWebView?.apply { stopLoading(); loadUrl("about:blank"); removeAllViews(); destroy() }
+        panelWebView=null
     }
 
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+    private fun dp(value:Int):Int=(value*resources.displayMetrics.density).toInt()
 
     override fun onDestroy() {
         removeQuickPanel()
-        bubble?.let { try { windowManager?.removeView(it) } catch (_: Exception) {} }
-        bubble = null
+        bubble?.let { try { windowManager?.removeView(it) } catch (_:Exception) {} }
+        bubble=null; bubbleParams=null
         super.onDestroy()
     }
 
-    override fun onBind(intent: Intent?): IBinder? = null
+    override fun onBind(intent:Intent?):IBinder?=null
 }
