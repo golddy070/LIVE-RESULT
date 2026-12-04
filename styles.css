@@ -2140,3 +2140,27 @@ body.dark .chart-fullscreen .result-chart tbody td:has(.chart-empty-day){
   background:#142967!important;
   filter:brightness(1.06);
 }
+
+
+/* Final requested refinements: chart spacing, navy buttons, larger Jodi digits,
+   and a seamless weekly row surface. */
+.chart-fullscreen .chart-latest{margin:0 0 10px!important}
+.chart-fullscreen .chart-mode-switch-bottom{margin-top:10px!important}
+.chart-fullscreen .chart-mode-switch-bottom button,
+.chart-fullscreen .chart-mode-switch-bottom button.selected{background:#0A194E!important;border-color:#D81B60!important;color:#fff!important}
+.chart-fullscreen .chart-jodi-only{font-size:clamp(16px,calc(3.5vw + 3px),21px)!important;font-weight:1000!important}
+.chart-fullscreen .result-chart tbody tr:has(.chart-range-cell) td{background:var(--lr-cream)!important;background-clip:padding-box!important}
+.chart-fullscreen .result-chart tbody tr:has(.chart-range-cell) .chart-range-cell,
+.chart-fullscreen .result-chart tbody tr:has(.chart-range-cell) .chart-day,
+.chart-fullscreen .result-chart tbody tr:has(.chart-range-cell) .chart-holiday-day,
+.chart-fullscreen .result-chart tbody tr:has(.chart-range-cell) .chart-empty-day{background:var(--lr-cream)!important;border-radius:0!important}
+.chart-fullscreen .result-chart tbody tr:has(.chart-range-cell) td:first-child{border-top-left-radius:6px!important;border-bottom-left-radius:6px!important;overflow:hidden!important}
+.chart-fullscreen .result-chart tbody tr:has(.chart-range-cell) td:last-child{border-top-right-radius:6px!important;border-bottom-right-radius:6px!important;overflow:hidden!important}
+body.dark .chart-fullscreen .result-chart tbody tr:has(.chart-range-cell) td,
+body.dark .chart-fullscreen .result-chart tbody tr:has(.chart-range-cell) .chart-range-cell,
+body.dark .chart-fullscreen .result-chart tbody tr:has(.chart-range-cell) .chart-day,
+body.dark .chart-fullscreen .result-chart tbody tr:has(.chart-range-cell) .chart-holiday-day,
+body.dark .chart-fullscreen .result-chart tbody tr:has(.chart-range-cell) .chart-empty-day{background:#1c2b42!important}
+.market-actions .market-action-button{background:#0A194E!important;color:#fff!important;border:1px solid #D81B60!important;box-shadow:0 2px 5px rgba(10,25,78,.2)!important}
+.market-actions .market-action-button:hover{background:#142967!important;filter:brightness(1.06)}
+.market-actions{margin-top:10px!important;gap:9px!important}
