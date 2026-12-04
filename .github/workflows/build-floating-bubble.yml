@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - feature/floating-admin-bubble
+      - main
     paths:
       - "android-companion/**"
       - ".github/workflows/build-floating-bubble.yml"
