@@ -91,7 +91,7 @@ await loadQuickUpdate();
 }catch(err){$("loginMessage").textContent=err.message||"Sign in failed.";}
 finally{button.disabled=false;button.textContent="SIGN IN";}
 });
-async function publishResult(){const marketId=$("market").value;const value=$("result").value.trim();if(!marketId||!/^\d{3}-\d{1,2}(?:-\d{3})?$/.test(value)){showStatus("Enter result as 000-00-000 or 000-0.");$("result").focus();return;}const button=$("submit");if(button.disabled)return;button.disabled=true;showStatus("Saving…");try{
+async function publishResult(){const marketId=$("market").value;const value=$("result").value.trim();const validNumber=/^\d{3}-\d{1,2}(?:-\d{3})?$/.test(value);const validText=/[^\d\s-]/.test(value)&&value.length<=40;if(!marketId||(!validNumber&&!validText)){showStatus("Enter a valid number result or a holiday message (up to 40 characters).");$("result").focus();return;}const button=$("submit");if(button.disabled)return;button.disabled=true;showStatus("Saving…");try{
 const state=await readState();const market=state.markets?.find(m=>m.id===marketId);if(!market)throw new Error("Selected market no longer exists.");
 const date=indiaDate();market.result=value;market.resultDate=date;market.chartHistory=Array.isArray(market.chartHistory)?market.chartHistory:[];
 const record={date,value,notes:"Added from LIVE RESULT Quick Update"};const existing=market.chartHistory.findIndex(r=>r.date===date);if(existing>=0)market.chartHistory[existing]={...market.chartHistory[existing],...record};else market.chartHistory.push(record);
