@@ -213,7 +213,7 @@ function restoreChartRoute(){
  const params=new URLSearchParams(location.search),marketId=params.get("chart");
  if(!marketId)return;
  const matchedIndex=markets.findIndex(m=>String(m.id)===marketId);
- const fallbackIndex=/^\\d+$/.test(marketId)?Number(marketId):-1;
+ const fallbackIndex=/^\d+$/.test(marketId)?Number(marketId):-1;
  const index=matchedIndex>=0?matchedIndex:fallbackIndex;
  if(index>=0&&index<markets.length)openChart(index,params.get("mode")||"panel",true);
 }
