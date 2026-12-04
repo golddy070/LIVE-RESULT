@@ -2190,3 +2190,30 @@ body.dark .chart-fullscreen .dialog-head{
 body.dark .chart-fullscreen .dialog-head h2{
   color:#ffd1df!important;
 }
+
+
+/* Approved finishing touches: duplicate live latest-result panel below the chart,
+   and give the circular chart back control the same navy finish as chart buttons. */
+.chart-fullscreen .chart-latest-footer{
+  margin:12px 0 10px!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  background:#0A194E!important;
+  border:1px solid #D81B60!important;
+  border-radius:0!important;
+  color:#fff!important;
+}
+.chart-fullscreen .chart-latest-footer .eyebrow,
+.chart-fullscreen .chart-latest-footer .result-number{color:#fff!important}
+.chart-fullscreen .dialog-close{
+  background:#0A194E!important;
+  border:1px solid #D81B60!important;
+  color:#fff!important;
+  box-shadow:0 3px 9px rgba(10,25,78,.22)!important;
+}
+.chart-fullscreen .dialog-close:hover{background:#142967!important}
+body.dark .chart-fullscreen .dialog-close{
+  background:#0A194E!important;
+  border-color:#D81B60!important;
+  color:#fff!important;
+}
