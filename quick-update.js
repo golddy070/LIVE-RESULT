@@ -7,9 +7,9 @@ let liveState=null;
 const LAST_MARKET_KEY="lr-quick-update-last-market";
 function indiaDate(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
 function indiaTime(){return new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date());}
-function marketResultDate(m){
+function marketResultDate(){
  const today=indiaDate();
- if(String(m?.name||"").trim().toUpperCase()!=="MAIN BAZAR"||indiaTime()>"02:00")return today;
+ if(indiaTime()>="02:00")return today;
  const [year,month,day]=today.split("-").map(Number);
  return new Date(Date.UTC(year,month-1,day-1)).toISOString().slice(0,10);
 }
