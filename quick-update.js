@@ -42,6 +42,29 @@ $("market").addEventListener("change",()=>{localStorage.setItem(LAST_MARKET_KEY,
 $("marketToggle").addEventListener("click",()=>{const menu=$("marketMenu");menu.hidden=!menu.hidden;$("marketToggle").setAttribute("aria-expanded",String(!menu.hidden));});
 document.addEventListener("click",e=>{if(!e.target.closest(".market-picker")){$("marketMenu").hidden=true;$("marketToggle").setAttribute("aria-expanded","false");}});
 $("submit").addEventListener("click",publishResult);
+$("pasteButton").addEventListener("click",async()=>{
+  const button=$("pasteButton");
+  button.disabled=true;
+  try{
+    let pasted="";
+    if(window.AndroidClipboard&&typeof window.AndroidClipboard.pasteText==="function"){
+      pasted=window.AndroidClipboard.pasteText();
+    }else if(navigator.clipboard&&navigator.clipboard.readText){
+      pasted=await navigator.clipboard.readText();
+    }else{
+      throw new Error("Clipboard paste is not available on this device.");
+    }
+    pasted=String(pasted||"").trim();
+    if(!pasted)throw new Error("Clipboard is empty. Copy a result first.");
+    const digits=pasted.replace(/\\D/g,"");
+    if(digits.length===8)pasted=digits.slice(0,3)+"-"+digits.slice(3,5)+"-"+digits.slice(5);
+    else if(digits.length===7)pasted=digits.slice(0,3)+"-"+digits.slice(3,4)+"-"+digits.slice(4);
+    $("result").value=pasted;
+    $("result").focus();
+    showStatus("Pasted from clipboard. Check the result, then submit.");
+  }catch(e){showStatus(e.message||"Unable to paste from clipboard.");}
+  finally{button.disabled=false;}
+});
 $("result").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();publishResult();}});
 $("result").focus();
 }catch(e){$("quick").hidden=true;$("login").hidden=false;$("loginMessage").textContent=e.message+" — please try again.";}
