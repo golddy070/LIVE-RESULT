@@ -19,6 +19,7 @@ import android.view.WindowManager
 import android.widget.TextView
 import android.widget.LinearLayout
 import android.widget.Button
+import android.widget.FrameLayout
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.provider.Settings
@@ -144,9 +145,13 @@ class FloatingBubbleService : Service() {
         @Suppress("DEPRECATION")
         val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                    else WindowManager.LayoutParams.TYPE_PHONE
-        val width = minOf(dp(340), resources.displayMetrics.widthPixels - dp(20))
+        val prefs = getSharedPreferences("floating_panel", Context.MODE_PRIVATE)
+        val screenW = resources.displayMetrics.widthPixels
+        val screenH = resources.displayMetrics.heightPixels
+        val width = prefs.getInt("width", minOf(dp(340), screenW - dp(20))).coerceIn(dp(250), screenW - dp(16))
+        val height = prefs.getInt("height", dp(350)).coerceIn(dp(250), screenH - dp(80))
         val params = WindowManager.LayoutParams(
-            width, dp(350), type,
+            width, height, type,
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
             PixelFormat.TRANSLUCENT
         ).apply {
@@ -161,7 +166,18 @@ class FloatingBubbleService : Service() {
             settings.cacheMode = android.webkit.WebSettings.LOAD_DEFAULT
             webViewClient = WebViewClient()
         }
-        // Drag the compact card by touching its LIVE RESULT heading area.
+
+        val root = FrameLayout(this).apply {
+            setBackgroundColor(android.graphics.Color.TRANSPARENT)
+            clipChildren = false
+            clipToPadding = false
+        }
+        root.addView(web, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT
+        ))
+
+        // Drag the panel by holding the top title strip.
         web.setOnTouchListener { _, event ->
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
@@ -177,7 +193,7 @@ class FloatingBubbleService : Service() {
                     if (event.rawY != touchY || event.rawX != touchX) {
                         params.x = startX + (event.rawX - touchX).toInt()
                         params.y = startY + (event.rawY - touchY).toInt()
-                        try { windowManager?.updateViewLayout(quickPanel, params) } catch (_: Exception) {}
+                        try { windowManager?.updateViewLayout(root, params) } catch (_: Exception) {}
                     }
                     true
                 }
@@ -186,9 +202,54 @@ class FloatingBubbleService : Service() {
             }
         }
 
-        quickPanel = web
+        // Drag the bottom-right grip to freely resize the panel.
+        val resizeGrip = TextView(this).apply {
+            text = "◢"
+            textSize = 25f
+            gravity = Gravity.CENTER
+            setTextColor(0xFFFFFFFF.toInt())
+            background = GradientDrawable().apply {
+                setColor(0xCCB71C1C.toInt())
+                cornerRadius = dp(8).toFloat()
+            }
+            elevation = 20f
+            contentDescription = "Resize quick update panel"
+        }
+        val gripSize = dp(38)
+        root.addView(resizeGrip, FrameLayout.LayoutParams(gripSize, gripSize, Gravity.BOTTOM or Gravity.END))
+        var initialWidth = width
+        var initialHeight = height
+        var resizeRawX = 0f
+        var resizeRawY = 0f
+        resizeGrip.setOnTouchListener { _, event ->
+            when (event.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    initialWidth = params.width
+                    initialHeight = params.height
+                    resizeRawX = event.rawX
+                    resizeRawY = event.rawY
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val maxW = screenW - dp(16)
+                    val maxH = screenH - dp(80)
+                    params.width = (initialWidth + (event.rawX - resizeRawX).toInt()).coerceIn(dp(250), maxW)
+                    params.height = (initialHeight + (event.rawY - resizeRawY).toInt()).coerceIn(dp(250), maxH)
+                    try { windowManager?.updateViewLayout(root, params) } catch (_: Exception) {}
+                    true
+                }
+                MotionEvent.ACTION_UP -> {
+                    prefs.edit().putInt("width", params.width).putInt("height", params.height).apply()
+                    true
+                }
+                MotionEvent.ACTION_CANCEL -> true
+                else -> false
+            }
+        }
+
+        quickPanel = root
         try {
-            windowManager?.addView(web, params)
+            windowManager?.addView(root, params)
             web.loadUrl("https://liveresult.in/quick-update.html?panel=1")
         } catch (e: Exception) {
             quickPanel = null
