@@ -12,9 +12,26 @@ function orderedMarkets(markets){return markets.filter(m=>m.active!==false).slic
 function chooseNextByClock(markets){const list=orderedMarkets(markets);if(!list.length)return "";const now=indiaTime();return (list.find(m=>marketTime(m)>=now)||list[0]).id;}
 function chooseAfter(markets,currentId){const list=orderedMarkets(markets);if(!list.length)return "";const i=list.findIndex(m=>m.id===currentId);return list[(i+1+list.length)%list.length].id;}
 function showStatus(message){$("status").textContent=message;}
-function renderMarkets(preferred){const list=orderedMarkets(liveState?.markets||[]);$("market").innerHTML=list.map(m=>'<option value="'+String(m.id).replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">'+String(m.name).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</option>').join("");if(!list.length){showStatus("No active markets");$("submit").disabled=true;return;}const saved=preferred||localStorage.getItem(LAST_MARKET_KEY);const id=list.some(m=>m.id===saved)?saved:chooseNextByClock(list);$("market").value=id;localStorage.setItem(LAST_MARKET_KEY,id);}
+function renderMarkets(preferred){
+const list=orderedMarkets(liveState?.markets||[]);
+const select=$("market"),menu=$("marketMenu"),label=$("marketLabel");
+select.innerHTML="";
+menu.innerHTML="";
+list.forEach(m=>{
+const option=document.createElement("option");option.value=m.id;option.textContent=m.name;select.appendChild(option);
+const item=document.createElement("button");item.type="button";item.className="market-option";item.textContent=m.name;item.setAttribute("role","option");
+item.addEventListener("click",()=>{select.value=m.id;select.dispatchEvent(new Event("change"));menu.hidden=true;$("marketToggle").setAttribute("aria-expanded","false");});
+menu.appendChild(item);
+});
+if(!list.length){showStatus("No active markets");$("submit").disabled=true;label.textContent="No active markets";return;}
+const saved=preferred||localStorage.getItem(LAST_MARKET_KEY);
+const id=list.some(m=>m.id===saved)?saved:chooseNextByClock(list);
+select.value=id;label.textContent=list.find(m=>m.id===id)?.name||"Select market";
+[...menu.children].forEach((item,i)=>item.classList.toggle("selected",list[i].id===id));
+localStorage.setItem(LAST_MARKET_KEY,id);
+}
 async function readState(){const {data,error}=await sb.from("live_result_data").select("data").eq("id",1).maybeSingle();if(error)throw error;if(!data?.data)throw new Error("Market data is not available.");return data.data;}
-async function init(){try{const {data,error}=await sb.auth.getSession();if(error)throw error;const user=data.session?.user;if(!user||user.email?.toLowerCase()!==ADMIN_EMAIL){$("login").style.display="block";return;}liveState=await readState();if(!Array.isArray(liveState.markets))throw new Error("Market list is unavailable.");$("quick").hidden=false;renderMarkets();$("market").addEventListener("change",()=>localStorage.setItem(LAST_MARKET_KEY,$("market").value));$("submit").addEventListener("click",publishResult);$("result").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();publishResult();}});$("result").focus();}catch(e){$("login").style.display="block";$("login").textContent=e.message+" — open admin login and try again.";}}
+async function init(){try{const {data,error}=await sb.auth.getSession();if(error)throw error;const user=data.session?.user;if(!user||user.email?.toLowerCase()!==ADMIN_EMAIL){$("login").style.display="block";return;}liveState=await readState();if(!Array.isArray(liveState.markets))throw new Error("Market list is unavailable.");$("quick").hidden=false;renderMarkets();$("market").addEventListener("change",()=>{localStorage.setItem(LAST_MARKET_KEY,$("market").value);const chosen=[...$("market").options].find(o=>o.value===$("market").value);$("marketLabel").textContent=chosen?.textContent||"Select market";[...$("marketMenu").children].forEach((item,i)=>item.classList.toggle("selected",item.textContent===chosen?.textContent));});$("marketToggle").addEventListener("click",()=>{const menu=$("marketMenu");menu.hidden=!menu.hidden;$("marketToggle").setAttribute("aria-expanded",String(!menu.hidden));});document.addEventListener("click",e=>{if(!e.target.closest(".market-picker")){$("marketMenu").hidden=true;$("marketToggle").setAttribute("aria-expanded","false");}});$("submit").addEventListener("click",publishResult);$("result").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();publishResult();}});$("result").focus();}catch(e){$("login").style.display="block";$("login").textContent=e.message+" — open admin login and try again.";}}
 async function publishResult(){const marketId=$("market").value;const value=$("result").value.trim();if(!marketId||!/^\d{3}-\d{1,2}(?:-\d{3})?$/.test(value)){showStatus("Enter result as 000-00-000 or 000-0.");$("result").focus();return;}const button=$("submit");if(button.disabled)return;button.disabled=true;showStatus("Saving…");try{
 const state=await readState();const market=state.markets?.find(m=>m.id===marketId);if(!market)throw new Error("Selected market no longer exists.");
 const date=indiaDate();market.result=value;market.resultDate=date;market.chartHistory=Array.isArray(market.chartHistory)?market.chartHistory:[];
