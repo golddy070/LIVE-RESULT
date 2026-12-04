@@ -54,7 +54,7 @@ html.panel-mode #login input{margin:0}
 <select id="market" aria-label="Selected market" tabindex="-1"></select>
 </div>
 <div id="resultWrap">
-<input id="result" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" maxlength="10" placeholder="000-00-000" aria-label="Result" required>
+<input id="result" type="text" inputmode="text" autocomplete="off" autocapitalize="sentences" spellcheck="false" maxlength="40" placeholder="000-00-000 or HOLIDAY" aria-label="Result or holiday message" required>
 <button id="pasteButton" type="button" aria-label="Paste result from clipboard">PASTE</button>
 </div>
 <button id="submit" type="button">SUBMIT</button>
@@ -80,7 +80,7 @@ html.panel-mode #login input{margin:0}
     document.body.appendChild(s);
   }
   function loadApp(){
-    addScript("quick-update.js?v=8", function(){}, function(){
+    addScript("quick-update.js?v=9", function(){}, function(){
       var msg=document.getElementById("loginMessage");
       if(msg) msg.textContent="Quick Update could not load. Please check your internet connection.";
     });
