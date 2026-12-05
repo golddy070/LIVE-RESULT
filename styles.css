@@ -2239,3 +2239,9 @@ body.dark .chart-fullscreen .dialog-close{
 /* Seven-day chart refinement: slightly separate the three existing digit columns
    and give the outer digits a touch more room, without changing layout or type. */
 .chart-fullscreen .chart-digits{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr)!important;column-gap:1px!important;}
+
+
+/* Seven-day charts only: add 2px to each weekday cell (7 × 2px).
+   Keep the date column and all number styling unchanged; allow a tiny horizontal scroll. */
+.chart-fullscreen .chart-week-scroll:has(.result-chart.chart-seven-day){overflow-x:auto!important;}
+.chart-fullscreen .result-chart.chart-seven-day{width:calc(100% + 14px)!important;min-width:calc(100% + 14px)!important;}
