@@ -427,6 +427,7 @@ function dailySlideNumbers(dateKey,marketId){
 }
 renderScheduledContent=function(){
   const now=istParts(),today=dailySlideDateKey(now);
+  renderTodayLuckyBanner();
   const visible=markets.filter(m=>marketIsVisible(m,now));
   $("liveRows").innerHTML=visible.length?visible.map(m=>'<div class="live-row"><strong class="live-market">'+cleanPublicText(m.name,50)+'</strong><span class="live-status">'+(m.result&&m.result!=="—"?renderMainResult(m.result):"Result Loading...")+'</span><span class="live-pill"><i></i>LIVE</span></div>').join(""):'<p class="empty-copy">Market updates will appear here at their scheduled times.</p>';
   const slides=markets.filter(m=>m.active!==false);
