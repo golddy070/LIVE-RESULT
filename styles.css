@@ -2319,3 +2319,27 @@ body.dark .chart-fullscreen .dialog-close{
   min-width:0!important;max-width:100%!important;margin:0!important;
   justify-self:center!important;text-align:center!important;
 }
+
+
+/* Join top latest-result panel directly to the main chart sheet.
+   Footer latest-result panel is deliberately excluded and remains unchanged. */
+.chart-fullscreen .chart-latest:not(.chart-latest-footer){
+  margin-bottom:0!important;
+  border-bottom:0!important;
+  border-radius:0!important;
+}
+.chart-fullscreen #allChartsContent{
+  margin-top:0!important;
+  padding-top:0!important;
+}
+.chart-fullscreen #allChartsContent .chart-week-scroll{
+  margin-top:0!important;
+  padding-top:0!important;
+}
+.chart-fullscreen #allChartsContent .result-chart{
+  border-spacing:2px 0!important;
+  margin-top:0!important;
+}
+.chart-fullscreen #allChartsContent .result-chart thead th{
+  border-top:1px solid #b94b78!important;
+}
