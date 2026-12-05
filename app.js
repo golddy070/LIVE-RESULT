@@ -443,3 +443,12 @@ renderScheduledContent=function(){
 restoreChartRoute();
 loadPublishedLiveResult();
 setInterval(loadPublishedLiveResult,30000);
+const liveRefreshButton=document.getElementById("liveRefreshButton");
+if(liveRefreshButton){
+  liveRefreshButton.addEventListener("click",async()=>{
+    liveRefreshButton.disabled=true;
+    liveRefreshButton.classList.add("is-refreshing");
+    try{await loadPublishedLiveResult();renderScheduledContent();}
+    finally{liveRefreshButton.disabled=false;liveRefreshButton.classList.remove("is-refreshing");}
+  });
+}
