@@ -2245,3 +2245,13 @@ body.dark .chart-fullscreen .dialog-close{
    Keep the date column and all number styling unchanged; allow a tiny horizontal scroll. */
 .chart-fullscreen .chart-week-scroll:has(.result-chart.chart-seven-day){overflow-x:auto!important;}
 .chart-fullscreen .result-chart.chart-seven-day{width:calc(100% + 14px)!important;min-width:calc(100% + 14px)!important;}
+
+
+/* Seven-day chart: nudge the Jodi right and keep the right vertical digits clear.
+   Apply only to the middle Jodi and right-hand digit column; preserve all sizing. */
+.chart-fullscreen .result-chart.chart-seven-day .chart-digits b:nth-child(5){
+  transform:translateX(2px)!important;
+}
+.chart-fullscreen .result-chart.chart-seven-day .chart-digits span:nth-child(3n){
+  transform:translateX(4px)!important;
+}
