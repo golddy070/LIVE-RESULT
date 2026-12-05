@@ -43,7 +43,7 @@ function renderTodayLuckyBanner(){
   const goldenRandom=seededDailyRandom(dateKey+"|LIVE-RESULT|GOLDEN-ANK");
   const digits=[0,1,2,3,4,5,6,7,8,9];
   for(let i=digits.length-1;i>0;i--){const j=Math.floor(goldenRandom()*(i+1));[digits[i],digits[j]]=[digits[j],digits[i]];}
-  $("goldenAnkNumbers").textContent=digits.slice(0,4).join("  ·  ");
+  $("goldenAnkNumbers").textContent=digits.slice(0,4).join("-");
   const activeMarkets=markets.filter(m=>m.active!==false);
   const rows=activeMarkets.map(m=>{
     const random=seededDailyRandom(dateKey+"|"+(m.id||m.name)+"|LIVE-RESULT|FINAL-ANK");
