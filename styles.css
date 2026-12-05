@@ -2384,3 +2384,10 @@ body.dark .lucky-divider{background:#b94b78}
 body.dark .golden-ank-numbers,body.dark .final-ank-row strong{color:#9bc7ff}
 @media(max-width:360px){.lucky-banner-grid{gap:6px}.golden-ank-numbers{font-size:19px;letter-spacing:0}.final-ank-row{font-size:10px;padding-left:2px;padding-right:2px}}
 @media(prefers-reduced-motion:reduce){.final-ank-ticker{animation:none}}
+
+/* Lucky banner readability and 2x ticker presentation */
+.lucky-golden h2,.lucky-final h2{font-size:clamp(18px,4.6vw,21px)}
+.golden-ank-numbers{font-size:clamp(26px,7vw,34px);min-height:82px}
+.final-ank-row{font-size:clamp(14px,3.8vw,16px);min-height:32px;padding-top:3px;padding-bottom:3px}
+.final-ank-row strong{flex-basis:30px;font-size:23px}
+@media(max-width:360px){.lucky-golden h2,.lucky-final h2{font-size:17px}.golden-ank-numbers{font-size:23px;letter-spacing:0}.final-ank-row{font-size:12px}.final-ank-row strong{font-size:21px}}
