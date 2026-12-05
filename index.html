@@ -9,7 +9,7 @@
   <meta name="description" content="LIVE RESULT — market information, updates and charts.">
   <title>LIVE RESULT</title>
   <style>html,body{margin:0;min-height:100%;background:linear-gradient(180deg,#FFD8A8 0%,#FFC47E 100%);color:#111827}body{font-family:Arial,Helvetica,sans-serif;background:linear-gradient(180deg,#FFD8A8 0%,#FFC47E 100%)}body.dark{background:#292538;color:#f7f9ff}.page-shell>.section-block{border:1.5px solid #D81B60;border-radius:18px;background:linear-gradient(180deg,#FFD8A8 0%,#FFC47E 100%)}.site-header{background:linear-gradient(180deg,#FFD8A8 0%,#FFC47E 100%);border-bottom:2px solid #D81B60}.top-banner-slot{min-height:5cm;border:1.5px solid #D81B60;border-radius:13px;background:linear-gradient(180deg,#FFD8A8 0%,#FFC47E 100%)}body.dark .page-shell>.section-block,body.dark .site-header,body.dark .top-banner-slot{background:linear-gradient(180deg,#332b36 0%,#292538 100%);border-color:#b94b78}</style>
-  <link rel="stylesheet" href="styles.css?v=chart-vertical-lines-fix-1">
+  <link rel="stylesheet" href="styles.css?v=today-lucky-banner-1">
 </head>
 <body><script>try{if(localStorage.getItem("lr-theme")==="dark")document.body.classList.add("dark");}catch(e){}</script>
 
@@ -45,6 +45,21 @@
     </section>
 
     <section id="topBanner" class="top-banner-slot" role="region" aria-label="Site description and photo" hidden><div id="topBannerContent" class="top-banner-content"></div></section>
+
+    <section id="todayLuckyBanner" class="today-lucky-banner" aria-label="Today Lucky Number">
+      <div class="lucky-banner-title">TODAY LUCKY NUMBER</div>
+      <div class="lucky-banner-grid">
+        <div class="lucky-golden">
+          <h2>GOLDEN ANK</h2>
+          <div id="goldenAnkNumbers" class="golden-ank-numbers" aria-live="polite">— · — · — · —</div>
+        </div>
+        <div class="lucky-divider" aria-hidden="true"></div>
+        <div class="lucky-final">
+          <h2>FINAL ANK</h2>
+          <div class="final-ank-window"><div id="finalAnkTicker" class="final-ank-ticker" aria-live="polite"></div></div>
+        </div>
+      </div>
+    </section>
 
     <section class="live-section section-block" aria-labelledby="liveHeading">
       <div class="section-heading">
@@ -157,6 +172,6 @@
     <div id="pickerMarkets" class="picker-markets"></div>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=chart-working-days-fix-2"></script>
+  <script src="app.js?v=today-lucky-banner-1"></script>
 </body>
 </html>
