@@ -33,6 +33,27 @@ function dailySlideDateKey(now=istParts()){
   if(Number(now.hour)<9)date.setUTCDate(date.getUTCDate()-1);
   return date.getUTCFullYear()+"-"+String(date.getUTCMonth()+1).padStart(2,"0")+"-"+String(date.getUTCDate()).padStart(2,"0");
 }
+function seededDailyRandom(seedText){
+  let seed=2166136261;
+  for(let i=0;i<seedText.length;i++){seed^=seedText.charCodeAt(i);seed=Math.imul(seed,16777619);}
+  return ()=>{seed+=0x6D2B79F5;let t=seed;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};
+}
+function renderTodayLuckyBanner(){
+  const dateKey=dailySlideDateKey();
+  const goldenRandom=seededDailyRandom(dateKey+"|LIVE-RESULT|GOLDEN-ANK");
+  const digits=[0,1,2,3,4,5,6,7,8,9];
+  for(let i=digits.length-1;i>0;i--){const j=Math.floor(goldenRandom()*(i+1));[digits[i],digits[j]]=[digits[j],digits[i]];}
+  $("goldenAnkNumbers").textContent=digits.slice(0,4).join("  ·  ");
+  const activeMarkets=markets.filter(m=>m.active!==false);
+  const rows=activeMarkets.map(m=>{
+    const random=seededDailyRandom(dateKey+"|"+(m.id||m.name)+"|LIVE-RESULT|FINAL-ANK");
+    return '<div class="final-ank-row"><span>'+cleanPublicText(m.name,50)+'</span><strong>'+Math.floor(random()*10)+'</strong></div>';
+  }).join("");
+  const ticker=$("finalAnkTicker");
+  ticker.innerHTML=rows?rows+rows:'<div class="final-ank-row"><span>Markets loading…</span><strong>—</strong></div>';
+  ticker.classList.toggle("ticker-static",activeMarkets.length<2);
+  ticker.style.setProperty("--ticker-duration",Math.max(18,activeMarkets.length*3)+"s");
+}
 function clockMinutes(value){const [h,m]=value.split(":").map(Number);return h*60+m;}
 function marketIsVisible(m,now){
   if(m.active===false)return false;
@@ -47,7 +68,7 @@ function marketIsVisible(m,now){
 function renderScheduledContent(){
   const now=istParts();
   const visible=markets.filter(m=>marketIsVisible(m,now));
-  $("liveRows").innerHTML=visible.length?visible.map(m=>`<div class="live-row"><strong class="live-market">${cleanPublicText(m.name,50)}</strong><span class="live-status">${m.result&&m.result!=="—"?renderMainResult(m.result):"Result Loading..."}</span><span class="live-pill"><i></i>LIVE</span></div>`).join(""):'<p class="empty-copy">Market updates will appear here at their scheduled times.</p>';
+  renderTodayLuckyBanner();\n  $("liveRows").innerHTML=visible.length?visible.map(m=>`<div class="live-row"><strong class="live-market">${cleanPublicText(m.name,50)}</strong><span class="live-status">${m.result&&m.result!=="—"?renderMainResult(m.result):"Result Loading..."}</span><span class="live-pill"><i></i>LIVE</span></div>`).join(""):'<p class="empty-copy">Market updates will appear here at their scheduled times.</p>';
   const slides=markets.filter(m=>m.todaySlide&&typeof m.todaySlide==="object");
   $("marketSlides").hidden=!slides.length;
   $("slidesTrack").innerHTML=slides.map(m=>`<article class="market-slide"><h3 class="slide-market-name">${cleanPublicText(m.name,50)}</h3></article>`).join("");
