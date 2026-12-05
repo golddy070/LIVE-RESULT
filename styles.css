@@ -2343,3 +2343,18 @@ body.dark .chart-fullscreen .dialog-close{
 .chart-fullscreen #allChartsContent .result-chart thead th{
   border-top:1px solid #b94b78!important;
 }
+
+
+/* Fix unwanted vertical separators in connected chart sheet.
+   Remove horizontal cell gaps so adjacent cell borders form a clean, thin divider.
+   Keep the top latest-result panel joined; footer panel is not affected. */
+.chart-fullscreen #allChartsContent .result-chart{
+  border-spacing:0!important;
+}
+.chart-fullscreen #allChartsContent .result-chart .chart-day,
+.chart-fullscreen #allChartsContent .result-chart .chart-holiday-day,
+.chart-fullscreen #allChartsContent .result-chart .chart-empty-day,
+.chart-fullscreen #allChartsContent .result-chart .chart-range-cell{
+  border-left-width:1px!important;
+  border-right-width:1px!important;
+}
