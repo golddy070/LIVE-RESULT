@@ -68,7 +68,8 @@ function marketIsVisible(m,now){
 function renderScheduledContent(){
   const now=istParts();
   const visible=markets.filter(m=>marketIsVisible(m,now));
-  renderTodayLuckyBanner();\n  $("liveRows").innerHTML=visible.length?visible.map(m=>`<div class="live-row"><strong class="live-market">${cleanPublicText(m.name,50)}</strong><span class="live-status">${m.result&&m.result!=="—"?renderMainResult(m.result):"Result Loading..."}</span><span class="live-pill"><i></i>LIVE</span></div>`).join(""):'<p class="empty-copy">Market updates will appear here at their scheduled times.</p>';
+  renderTodayLuckyBanner();
+  $("liveRows").innerHTML=visible.length?visible.map(m=>`<div class="live-row"><strong class="live-market">${cleanPublicText(m.name,50)}</strong><span class="live-status">${m.result&&m.result!=="—"?renderMainResult(m.result):"Result Loading..."}</span><span class="live-pill"><i></i>LIVE</span></div>`).join(""):'<p class="empty-copy">Market updates will appear here at their scheduled times.</p>';
   const slides=markets.filter(m=>m.todaySlide&&typeof m.todaySlide==="object");
   $("marketSlides").hidden=!slides.length;
   $("slidesTrack").innerHTML=slides.map(m=>`<article class="market-slide"><h3 class="slide-market-name">${cleanPublicText(m.name,50)}</h3></article>`).join("");
