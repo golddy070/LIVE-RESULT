@@ -2358,3 +2358,29 @@ body.dark .chart-fullscreen .dialog-close{
   border-left-width:1px!important;
   border-right-width:1px!important;
 }
+
+
+/* Today Lucky Number banner: date-seeded numbers stay identical for all visitors,
+   and refresh together with the daily 09:00 IST business-day key. */
+.today-lucky-banner{margin:10px 6px 13px;padding:13px 12px 12px;border:1.5px solid #D81B60;border-radius:14px;background:linear-gradient(180deg,#FFE2C4 0%,#FFD0A2 100%);box-shadow:0 3px 10px rgba(122,28,28,.10);overflow:hidden}
+.lucky-banner-title{width:max-content;max-width:100%;margin:0 auto 12px;padding:8px 18px;border-radius:22px;background:linear-gradient(100deg,#e91e63,#ad1457);color:#fff;font-size:clamp(15px,4vw,19px);font-weight:1000;letter-spacing:.6px;text-align:center;box-shadow:0 3px 8px rgba(173,20,87,.2)}
+.lucky-banner-grid{display:grid;grid-template-columns:minmax(0,1fr) 2px minmax(0,1fr);align-items:stretch;gap:10px}
+.lucky-golden,.lucky-final{min-width:0;text-align:center}
+.lucky-golden h2,.lucky-final h2{margin:3px 0 10px;color:#7A1C1C;font-size:clamp(14px,3.8vw,17px);font-weight:1000;letter-spacing:.5px}
+.lucky-divider{width:2px;min-height:100%;background:#D81B60;border-radius:2px}
+.golden-ank-numbers{display:flex;align-items:center;justify-content:center;min-height:76px;color:#0D47A1;font-size:clamp(20px,5.5vw,28px);font-weight:1000;letter-spacing:1px;white-space:nowrap}
+.final-ank-window{height:82px;overflow:hidden;position:relative}
+.final-ank-ticker{display:flex;flex-direction:column;animation:finalAnkScroll var(--ticker-duration,30s) linear infinite}
+.final-ank-ticker:hover{animation-play-state:paused}
+.final-ank-ticker.ticker-static{animation:none}
+.final-ank-row{min-height:27px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 5px;border-bottom:1px solid rgba(216,27,96,.2);box-sizing:border-box;color:#7A1C1C;font-size:clamp(11px,3vw,13px);font-weight:850}
+.final-ank-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.final-ank-row strong{flex:0 0 25px;color:#0D47A1;font-size:19px;font-weight:1000;text-align:center}
+@keyframes finalAnkScroll{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+body.dark .today-lucky-banner{background:linear-gradient(180deg,#332b36 0%,#292538 100%);border-color:#b94b78}
+body.dark .lucky-banner-title{background:linear-gradient(100deg,#9d174d,#6b1648)}
+body.dark .lucky-golden h2,body.dark .lucky-final h2,body.dark .final-ank-row{color:#ffd1df}
+body.dark .lucky-divider{background:#b94b78}
+body.dark .golden-ank-numbers,body.dark .final-ank-row strong{color:#9bc7ff}
+@media(max-width:360px){.lucky-banner-grid{gap:6px}.golden-ank-numbers{font-size:19px;letter-spacing:0}.final-ank-row{font-size:10px;padding-left:2px;padding-right:2px}}
+@media(prefers-reduced-motion:reduce){.final-ank-ticker{animation:none}}
