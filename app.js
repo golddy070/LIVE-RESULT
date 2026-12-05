@@ -26,6 +26,13 @@ function istParts(){
   const parts=new Intl.DateTimeFormat("en-GB",{timeZone:IST_ZONE,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
   return Object.fromEntries(parts.filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
 }
+// Daily slide numbers use one shared IST business day: the previous date remains
+// active until 09:00, then the current date becomes active for every visitor.
+function dailySlideDateKey(now=istParts()){
+  const date=new Date(Date.UTC(Number(now.year),Number(now.month)-1,Number(now.day)));
+  if(Number(now.hour)<9)date.setUTCDate(date.getUTCDate()-1);
+  return date.getUTCFullYear()+"-"+String(date.getUTCMonth()+1).padStart(2,"0")+"-"+String(date.getUTCDate()).padStart(2,"0");
+}
 function clockMinutes(value){const [h,m]=value.split(":").map(Number);return h*60+m;}
 function marketIsVisible(m,now){
   if(m.active===false)return false;
@@ -398,7 +405,7 @@ function dailySlideNumbers(dateKey,marketId){
   return {singles,pairs};
 }
 renderScheduledContent=function(){
-  const now=istParts(),today=now.year+"-"+now.month+"-"+now.day;
+  const now=istParts(),today=dailySlideDateKey(now);
   const visible=markets.filter(m=>marketIsVisible(m,now));
   $("liveRows").innerHTML=visible.length?visible.map(m=>'<div class="live-row"><strong class="live-market">'+cleanPublicText(m.name,50)+'</strong><span class="live-status">'+(m.result&&m.result!=="—"?renderMainResult(m.result):"Result Loading...")+'</span><span class="live-pill"><i></i>LIVE</span></div>').join(""):'<p class="empty-copy">Market updates will appear here at their scheduled times.</p>';
   const slides=markets.filter(m=>m.active!==false);
