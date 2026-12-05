@@ -2233,3 +2233,8 @@ body.dark .chart-fullscreen .dialog-close{
 /* User refinement: narrow the chart date column by exactly 1px. */
 .chart-fullscreen .result-chart .chart-date-heading,
 .chart-fullscreen .result-chart tbody tr > td:first-child{width:65px!important;}
+
+
+/* Small 2px breathing gap between the existing result digit groups.
+   Preserve cell widths, number sizes, colours, and the current chart layout. */
+.chart-fullscreen .chart-digits{column-gap:2px!important;}
