@@ -2235,6 +2235,7 @@ body.dark .chart-fullscreen .dialog-close{
 .chart-fullscreen .result-chart tbody tr > td:first-child{width:65px!important;}
 
 
-/* Small 2px breathing gap between the existing result digit groups.
-   Preserve cell widths, number sizes, colours, and the current chart layout. */
-.chart-fullscreen .chart-digits{column-gap:2px!important;}
+
+/* Seven-day chart refinement: slightly separate the three existing digit columns
+   and give the outer digits a touch more room, without changing layout or type. */
+.chart-fullscreen .chart-digits{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr)!important;column-gap:1px!important;}
