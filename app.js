@@ -62,7 +62,7 @@ function renderMarkets(){
   const visibleMarkets=markets.map((m,i)=>({m,i})).filter(x=>x.m.active!==false);
   const labels=translations[$("language").value]||translations.en;
   $("markets").innerHTML=visibleMarkets.map(({m,i})=>{
-    const days=Number(m.daysPerWeek)===6?6:7;
+    const days=[5,6,7].includes(Number(m.daysPerWeek))?Number(m.daysPerWeek):7;
     const open=formatMarketClock(m.openTime),close=formatMarketClock(m.closeTime);
     const timeLabel=open&&close?open+" - "+close:"";
     const highlight=["gold","red","blue","green","purple"].includes(m.heroHighlightColor)?m.heroHighlightColor:"";
@@ -159,19 +159,20 @@ function renderChartDay(record){
 function renderChartHistory(records,market){
  if(!records.length)return '<p class="empty-copy">No chart history has been published for this market yet.</p>';
  // Respect the selected market's existing Admin setting for every historical week.
- const dayCount=Number(market?.daysPerWeek)===6?6:7;
- const days=dayCount===7?["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]:["Mon","Tue","Wed","Thu","Fri","Sat"];
+ const dayCount=[5,6,7].includes(Number(market?.daysPerWeek))?Number(market.daysPerWeek):7;
+ const days=dayCount===7?["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]:dayCount===6?["Mon","Tue","Wed","Thu","Fri","Sat"]:["Mon","Tue","Wed","Thu","Fri"];
  const grouped=new Map();
  records.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(record=>{
   if(!/^\d{4}-\d{2}-\d{2}$/.test(record.date||""))return;
   const date=chartDateObject(record.date),weekday=date.getDay();
-  if(dayCount===6&&weekday===0)return; // Sunday is closed only for 6-day markets.
-  const monday=mondayOf(date),key=dateKey(monday),day=weekday===0?6:weekday-1;
+  const mondayDay=weekday===0?6:weekday-1;
+  if(mondayDay>=dayCount)return; // Hide every non-working day for this market.
+  const monday=mondayOf(date),key=dateKey(monday),day=mondayDay;
   if(!grouped.has(key))grouped.set(key,Array(dayCount).fill(null));
   if(day<dayCount)grouped.get(key)[day]=record;
  });
  if(!grouped.size)return '<p class="empty-copy">No chart history has been published for this market yet.</p>';
- return '<div class="chart-week-scroll"><table class="result-chart '+(dayCount===7?'chart-seven-day':'chart-six-day')+'"><thead><tr><th class="chart-date-heading">Date</th>'+days.map(d=>'<th>'+d+'</th>').join("")+'</tr></thead><tbody>'+
+ return '<div class="chart-week-scroll"><table class="result-chart '+(dayCount===7?'chart-seven-day':dayCount===6?'chart-six-day':'chart-five-day')+'"><thead><tr><th class="chart-date-heading">Date</th>'+days.map(d=>'<th>'+d+'</th>').join("")+'</tr></thead><tbody>'+
  Array.from(grouped.entries()).map(([weekStart,cells])=>{
   const first=chartDateObject(weekStart),last=new Date(first);last.setDate(first.getDate()+dayCount-1);
   const dateCell='<td class="chart-range-cell"><strong>'+formatChartDate(first)+'</strong><span>To</span><strong>'+formatChartDate(last)+'</strong></td>';
@@ -305,7 +306,7 @@ async function loadPublishedLiveResult(){
         result:cleanPublicText(saved.result,40)||"—",
         active:saved.active!==false,
         heroHighlightColor:["gold","red","blue","green","purple"].includes(saved.heroHighlightColor)?saved.heroHighlightColor:"",
-        daysPerWeek:Number(saved.daysPerWeek)===6?6:7,
+        daysPerWeek:[5,6,7].includes(Number(saved.daysPerWeek))?Number(saved.daysPerWeek):7,
         chartHistory:Array.isArray(saved.chartHistory)?saved.chartHistory.map(r=>({date:cleanPublicText(r.date,10),value:cleanPublicText(r.value,300),notes:cleanPublicText(r.notes,500)})):[],heroHighlightColor:["gold","red","blue","green","purple"].includes(saved.heroHighlightColor)?saved.heroHighlightColor:""
       }));
       try{localStorage.setItem("lr-markets-cache",JSON.stringify(savedMarkets));}catch(error){console.warn("LIVE RESULT market cache:",error.message);}
