@@ -52,7 +52,7 @@ function renderTodayLuckyBanner(){
   const ticker=$("finalAnkTicker");
   ticker.innerHTML=rows?rows+rows:'<div class="final-ank-row"><span>Markets loading…</span><strong>—</strong></div>';
   ticker.classList.toggle("ticker-static",activeMarkets.length<2);
-  ticker.style.setProperty("--ticker-duration",Math.max(18,activeMarkets.length*3)+"s");
+  ticker.style.setProperty("--ticker-duration",Math.max(9,activeMarkets.length*1.5)+"s");
 }
 function clockMinutes(value){const [h,m]=value.split(":").map(Number);return h*60+m;}
 function marketIsVisible(m,now){
