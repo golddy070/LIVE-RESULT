@@ -310,7 +310,7 @@ function applyPublishedTopBanner(banner){
   const bannerImage=typeof source.imageData==="string"&&/^data:image\/(?:jpeg|png|webp);base64,/.test(source.imageData)?source.imageData:"";
   const bannerEl=$("topBanner"),bannerContent=$("topBannerContent");
   bannerContent.replaceChildren();
-  if(bannerImage){const img=document.createElement("img");img.className="top-banner-photo";img.src=bannerImage;img.alt="Site banner";img.decoding="async";bannerContent.appendChild(img);}
+  if(bannerImage){const img=document.createElement("img");img.className="top-banner-photo";img.src=bannerImage;img.alt="Site banner";img.decoding="async";bannerContent.appendChild(img);}else{const placeholder=document.createElement("div");placeholder.className="top-banner-image-placeholder";placeholder.setAttribute("aria-label","Banner image placeholder");placeholder.textContent="IMAGE";bannerContent.appendChild(placeholder);}
   if(bannerText){const p=document.createElement("p");p.className="top-banner-description";p.textContent=bannerText;bannerContent.appendChild(p);}
   bannerEl.hidden=!(bannerText||bannerImage);
   return {description:bannerText,imageData:bannerImage};
