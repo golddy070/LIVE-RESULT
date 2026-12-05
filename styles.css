@@ -2404,3 +2404,7 @@ body.dark .golden-ank-numbers,body.dark .final-ank-row strong{color:#9bc7ff}
 .lucky-golden h2{color:#111827!important;-webkit-text-stroke:0!important;text-shadow:none!important}
 .golden-ank-numbers{color:#111827!important;-webkit-text-stroke:0!important;text-shadow:none!important;font-weight:1000}
 body.dark .lucky-golden h2,body.dark .golden-ank-numbers{color:#ffffff!important;-webkit-text-stroke:0!important;text-shadow:0 1px 2px rgba(0,0,0,.75)!important}
+
+/* Match Golden Ank digits to Final Ank digit color */
+.golden-ank-numbers{color:#0D47A1!important;-webkit-text-stroke:0!important;text-shadow:none!important}
+body.dark .golden-ank-numbers{color:#9BC7FF!important}
