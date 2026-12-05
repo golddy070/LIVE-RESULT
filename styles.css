@@ -2228,3 +2228,8 @@ body.dark .chart-fullscreen .dialog-close{
 .live-row{min-height:96px;padding:16px 17px}
 .live-status{font-size:19px;line-height:1.25}
 @media(max-width:380px){.live-row{min-height:88px;padding:14px 12px}.live-status{font-size:19px}}
+
+
+/* User refinement: narrow the chart date column by exactly 1px. */
+.chart-fullscreen .result-chart .chart-date-heading,
+.chart-fullscreen .result-chart tbody tr > td:first-child{width:65px!important;}
