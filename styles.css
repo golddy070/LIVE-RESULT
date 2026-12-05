@@ -2255,3 +2255,34 @@ body.dark .chart-fullscreen .dialog-close{
 .chart-fullscreen .result-chart.chart-seven-day .chart-digits span:nth-child(3n){
   transform:translateX(4px)!important;
 }
+
+
+/* Seven-day fit-to-screen: reclaim unused date-range width.
+   Date column uses 11%; seven weekdays share the remaining width evenly.
+   Keep the full seven-day chart visible without horizontal scrolling. */
+.chart-fullscreen .chart-week-scroll:has(.result-chart.chart-seven-day){
+  overflow-x:hidden!important;
+  width:100%!important;
+}
+.chart-fullscreen .result-chart.chart-seven-day{
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  table-layout:fixed!important;
+}
+.chart-fullscreen .result-chart.chart-seven-day .chart-date-heading,
+.chart-fullscreen .result-chart.chart-seven-day .chart-range-cell{
+  width:11%!important;
+  min-width:0!important;
+  max-width:11%!important;
+}
+.chart-fullscreen .result-chart.chart-seven-day th:not(.chart-date-heading),
+.chart-fullscreen .result-chart.chart-seven-day td:not(.chart-range-cell){
+  width:12.71%!important;
+  min-width:0!important;
+  max-width:12.71%!important;
+}
+.chart-fullscreen .result-chart.chart-seven-day .chart-range-cell{
+  padding-left:0!important;
+  padding-right:0!important;
+}
