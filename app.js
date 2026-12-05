@@ -156,10 +156,10 @@ function renderChartDay(record){
  if(chartViewMode==="jodi")return '<td><div class="chart-day"><div class="chart-jodi-only '+(isRedJodi(p.jodi)?"result-red":"")+'">'+(p.jodi||"—")+'</div></div></td>';
  return '<td><div class="chart-day"><div class="chart-digits"><span>'+(p.open[0]||"")+'</span><b></b><span>'+(p.close[0]||"")+'</span><span>'+(p.open[1]||"")+'</span><b class="'+(isRedJodi(p.jodi)?"result-red":"")+'">'+(p.jodi||"")+'</b><span>'+(p.close[1]||"")+'</span><span>'+(p.open[2]||"")+'</span><b></b><span>'+(p.close[2]||"")+'</span></div></div></td>';
 }
-function renderChartHistory(records){
+function renderChartHistory(records,market){
  if(!records.length)return '<p class="empty-copy">No chart history has been published for this market yet.</p>';
  // Respect the selected market's existing Admin setting for every historical week.
- const dayCount=Number(markets[activeChartMarketIndex]?.daysPerWeek)===6?6:7;
+ const dayCount=Number(market?.daysPerWeek)===6?6:7;
  const days=dayCount===7?["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]:["Mon","Tue","Wed","Thu","Fri","Sat"];
  const grouped=new Map();
  records.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(record=>{
@@ -194,7 +194,7 @@ function renderSelectedMarketChart(){
   button.classList.toggle("selected",selected);
   button.setAttribute("aria-pressed",String(selected));
  });
- $("allChartsContent").innerHTML=renderChartHistory(Array.isArray(market.chartHistory)?market.chartHistory:[]);
+ $("allChartsContent").innerHTML=renderChartHistory(Array.isArray(market.chartHistory)?market.chartHistory:[],market);
 }
 function chartRouteUrl(market,mode){
  const url=new URL(window.location.href);
