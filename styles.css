@@ -2391,3 +2391,11 @@ body.dark .golden-ank-numbers,body.dark .final-ank-row strong{color:#9bc7ff}
 .final-ank-row{font-size:clamp(14px,3.8vw,16px);min-height:32px;padding-top:3px;padding-bottom:3px}
 .final-ank-row strong{flex-basis:30px;font-size:23px}
 @media(max-width:360px){.lucky-golden h2,.lucky-final h2{font-size:17px}.golden-ank-numbers{font-size:23px;letter-spacing:0}.final-ank-row{font-size:12px}.final-ank-row strong{font-size:21px}}
+
+/* Golden Ank left-column styling and compact banner height */
+.lucky-golden h2{color:#001a66;font-weight:1000;font-style:italic;-webkit-text-stroke:.45px #fff;text-shadow:0 0 1px #fff,0 1px 1px rgba(255,255,255,.9);margin:1px 0 4px}
+.golden-ank-numbers{color:#001a66;font-weight:1000;font-style:italic;-webkit-text-stroke:.35px rgba(255,255,255,.85);text-shadow:0 1px 1px rgba(255,255,255,.65);min-height:62px;font-size:clamp(28px,7.2vw,36px);letter-spacing:1px}
+.final-ank-window{height:62px}
+.lucky-banner-title{margin-bottom:8px}
+.today-lucky-banner{padding-top:10px;padding-bottom:9px}
+@media(max-width:360px){.golden-ank-numbers{min-height:62px;font-size:25px;letter-spacing:0}.lucky-golden h2{font-size:17px}}
