@@ -2408,3 +2408,6 @@ body.dark .lucky-golden h2,body.dark .golden-ank-numbers{color:#ffffff!important
 /* Match Golden Ank digits to Final Ank digit color */
 .golden-ank-numbers{color:#0D47A1!important;-webkit-text-stroke:0!important;text-shadow:none!important}
 body.dark .golden-ank-numbers{color:#9BC7FF!important}
+
+/* Centered refresh control at the bottom of LIVE UPDATE; matches LIVE pill sizing. */
+.live-refresh-wrap{display:flex;justify-content:center;align-items:center;margin:12px auto 2px}.live-refresh-button{border:0;min-height:28px;cursor:pointer;font-family:inherit}.live-refresh-button:disabled{opacity:.7;cursor:wait}.live-refresh-button .refresh-symbol{font-size:16px;line-height:10px;font-weight:900}.live-refresh-button.is-refreshing .refresh-symbol{display:inline-block;animation:liveRefreshSpin .7s linear infinite}@keyframes liveRefreshSpin{to{transform:rotate(360deg)}}
