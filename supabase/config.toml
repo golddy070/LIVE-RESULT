@@ -1,0 +1,4 @@
+project_id = "mazmpqbenduljkklkstm"
+
+[functions.emergency-scheduler]
+verify_jwt = false
