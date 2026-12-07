@@ -177,6 +177,8 @@ begin
                                  extract(hour from v_close)::int,extract(minute from v_close)::int,0,'Asia/Kolkata');
   if v_close <= v_open then v_close_due := v_close_due + interval '1 day'; end if;
   v_close_due := v_close_due + make_interval(mins=>greatest(0,least(180,v_cfg.closing_delay_minutes)));
+  -- Preserve the intended opening-then-closing sequence even if delays are configured unusually.
+  if v_close_due < v_open_due then v_close_due := v_open_due; end if;
   v_week_start := v_market_date - (extract(isodow from v_market_date)::integer-1);
 
   select * into v_log from public.emergency_publish_log
