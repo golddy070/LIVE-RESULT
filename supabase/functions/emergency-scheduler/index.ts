@@ -41,9 +41,15 @@ Deno.serve(async (req: Request) => {
       .single();
     if (error) throw error;
 
+    const EMERGENCY_MARKET_IDS = new Set([
+      "market-mx287jy0", // BAGHYASHREE
+      "market-3",        // SOLAPUR DAY
+      "market-9",        // SOLAPUR NIGHT
+    ]);
     const markets = Array.isArray(data?.data?.markets) ? data.data.markets : [];
     const results = await Promise.all(markets
-      .filter((market: Record<string, unknown>) => typeof market.id === "string")
+      .filter((market: Record<string, unknown>) =>
+        typeof market.id === "string" && EMERGENCY_MARKET_IDS.has(market.id))
       .map(async (market: Record<string, unknown>) => {
         const { data: outcome, error: rpcError } = await supabase.rpc(
           "process_emergency_market",
