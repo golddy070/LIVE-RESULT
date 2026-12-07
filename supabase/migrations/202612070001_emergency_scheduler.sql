@@ -120,7 +120,7 @@ declare
   v_open_value text;
   v_now timestamptz := now();
 begin
-  if current_setting('request.jwt.claim.role', true) <> 'service_role' then
+  if current_setting('request.jwt.claim.role', true) is distinct from 'service_role' then
     raise exception 'Service role required';
   end if;
 
