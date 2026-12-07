@@ -72,4 +72,4 @@ To remove the schedule, run:
 select cron.unschedule('live-result-emergency-every-minute');
 ```
 
-Do not enable live emergency publishing until the manual-result paths and test market have been verified end to end.
+Do not enable live emergency publishing until the manual-result paths have been verified end to end and an explicitly approved controlled live test on one of the three configured markets has passed.
