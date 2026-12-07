@@ -51,7 +51,14 @@ function renderHistory(){
 function captureWeekEditor(){
  const m=state.markets.find(x=>x.id===selectedMarketId);if(!m)return;const drafts=new Map();
  document.querySelectorAll(".week-chart-input").forEach(el=>{const row=drafts.get(el.dataset.weekDate)||{date:el.dataset.weekDate,value:"",notes:""};row[el.dataset.weekKey]=el.value.trim();drafts.set(el.dataset.weekDate,row);});
- for(const [date,row] of drafts){const i=m.chartHistory.findIndex(r=>r.date===date);if(!row.value&&!row.notes){if(i>=0)m.chartHistory.splice(i,1);}else if(i>=0)m.chartHistory[i]={...m.chartHistory[i],...row};else m.chartHistory.push(row);}
+ for(const [date,row] of drafts){
+  const i=m.chartHistory.findIndex(r=>r.date===date);
+  const previousValue=i>=0?String(m.chartHistory[i].value||"").trim():"";
+  if(String(row.value||"").trim()!==previousValue&&String(row.value||"").trim())emergencyChartDirtyDates.add(date);
+  if(!row.value&&!row.notes){if(i>=0)m.chartHistory.splice(i,1);}
+  else if(i>=0)m.chartHistory[i]={...m.chartHistory[i],...row};
+  else m.chartHistory.push(row);
+ }
 }
 let editingBlogId=null;
 function renderBlogPosts(){
