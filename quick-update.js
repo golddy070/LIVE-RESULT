@@ -101,8 +101,7 @@ async function publishResult(){const marketId=$("market").value;const value=$("r
 const state=await readState();const market=state.markets?.find(m=>m.id===marketId);if(!market)throw new Error("Selected market no longer exists.");
 const date=marketResultDate(market);market.result=value;market.resultDate=date;market.chartHistory=Array.isArray(market.chartHistory)?market.chartHistory:[];
 const record={date,value,notes:"Added from LIVE RESULT Quick Update"};const existing=market.chartHistory.findIndex(r=>r.date===date);if(existing>=0)market.chartHistory[existing]={...market.chartHistory[existing],...record};else market.chartHistory.push(record);
-const {error}=await sb.from("live_result_data").upsert({id:1,data:state,updated_at:new Date().toISOString()},{onConflict:"id"});if(error)throw error;
-const check=await sb.from("live_result_data").select("updated_at").eq("id",1).single();if(check.error)throw check.error;
-liveState=state;const next=chooseAfter(state.markets,marketId);renderMarkets(next);$("result").value="";showStatus("Saved");$("result").focus();
+const {error}=await sb.rpc("publish_manual_market_result",{p_market_id:marketId,p_result_date:date,p_value:value,p_notes:"Added from LIVE RESULT Quick Update"});if(error)throw error;
+liveState=await readState();const next=chooseAfter(liveState.markets,marketId);renderMarkets(next);$("result").value="";showStatus("Saved. Emergency publishing is locked for this market-day.");$("result").focus();
 }catch(e){showStatus("Save failed: "+e.message);}finally{button.disabled=false;}}
 init();
