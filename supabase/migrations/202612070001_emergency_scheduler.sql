@@ -120,7 +120,10 @@ declare
   v_open_value text;
   v_now timestamptz := now();
 begin
-  if current_setting('request.jwt.claim.role', true) is distinct from 'service_role' then
+  if coalesce(
+    nullif(current_setting('request.jwt.claim.role', true), ''),
+    nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role'
+  ) is distinct from 'service_role' then
     raise exception 'Service role required';
   end if;
 
