@@ -166,78 +166,7 @@ begin
   if jsonb_typeof(v_cfg.weekly_results)<>'array' or jsonb_array_length(v_cfg.weekly_results)<v_days then
     return jsonb_build_object('status','backup_pool_incomplete','required',v_days);
   end if;
-  if exists (select 1 from jsonb_array_elements_text(v_cfg.weekly_results) as pool(candidate) where candidate !~ '^\\d{3}-\\d{2}-\\d{3}
-
-  v_open := coalesce(nullif(v_market->>'openTime','')::time, time '00:00');
-  v_close := coalesce(nullif(v_market->>'closeTime','')::time, time '23:59');
-  v_open_due := make_timestamptz(extract(year from v_market_date)::int,extract(month from v_market_date)::int,extract(day from v_market_date)::int,
-                                extract(hour from v_open)::int,extract(minute from v_open)::int,0,'Asia/Kolkata')
-                + make_interval(mins=>greatest(0,least(180,v_cfg.opening_delay_minutes)));
-  v_close_due := make_timestamptz(extract(year from v_market_date)::int,extract(month from v_market_date)::int,extract(day from v_market_date)::int,
-                                 extract(hour from v_close)::int,extract(minute from v_close)::int,0,'Asia/Kolkata');
-  if v_close <= v_open then v_close_due := v_close_due + interval '1 day'; end if;
-  v_close_due := v_close_due + make_interval(mins=>greatest(0,least(180,v_cfg.closing_delay_minutes)));
-  -- Preserve the intended opening-then-closing sequence even if delays are configured unusually.
-  if v_close_due < v_open_due then v_close_due := v_open_due; end if;
-  v_week_start := v_market_date - (extract(isodow from v_market_date)::integer-1);
-
-  select * into v_log from public.emergency_publish_log
-   where market_id=p_market_id and result_date=v_market_date for update;
-  if not found then
-    if v_now < v_open_due then return jsonb_build_object('status','waiting_for_opening_due','due_at',v_open_due); end if;
-    select candidate into v_selected
-      from jsonb_array_elements_text(v_cfg.weekly_results) as pool(candidate)
-     where not exists (
-       select 1 from public.emergency_publish_log used
-        where used.market_id=p_market_id and used.week_start=v_week_start and used.selected_result=pool.candidate
-     )
-     order by random() limit 1;
-    if v_selected is null then return jsonb_build_object('status','weekly_pool_exhausted'); end if;
-    insert into public.emergency_publish_log(
-      market_id,market_name,result_date,week_start,selected_result,
-      opening_due_at,closing_due_at,opening_status,closing_status
-    ) values (
-      p_market_id,coalesce(v_market->>'name',v_cfg.market_name),v_market_date,v_week_start,v_selected,
-      v_open_due,v_close_due,'pending','pending'
-    ) returning * into v_log;
-  end if;
-
-  if v_log.opening_status='pending' and v_now>=v_log.opening_due_at then
-    v_open_value := split_part(v_log.selected_result,'-',1)||'-'||left(split_part(v_log.selected_result,'-',2),1);
-    v_market := jsonb_set(v_market,'{result}',to_jsonb(v_open_value),true);
-    v_market := jsonb_set(v_market,'{resultDate}',to_jsonb(v_market_date::text),true);
-    v_market := public.lr_emergency_upsert_chart_day(v_market,v_market_date,v_open_value,'Emergency opening backup');
-    v_log.opening_status := 'published';
-    v_log.opening_published_at := now();
-  end if;
-
-  if v_log.closing_status='pending' and v_now>=v_log.closing_due_at then
-    v_market := jsonb_set(v_market,'{result}',to_jsonb(v_log.selected_result),true);
-    v_market := jsonb_set(v_market,'{resultDate}',to_jsonb(v_market_date::text),true);
-    v_market := public.lr_emergency_upsert_chart_day(v_market,v_market_date,v_log.selected_result,'Emergency closing backup');
-    v_log.closing_status := 'published';
-    v_log.closing_published_at := now();
-  end if;
-
-  v_markets := jsonb_set(v_data->'markets',array[v_idx::text],v_market,false);
-  v_data := jsonb_set(v_data,'{markets}',v_markets,true);
-  update public.live_result_data set data=v_data,updated_at=now() where id=1;
-  update public.emergency_publish_log
-     set opening_status=v_log.opening_status,closing_status=v_log.closing_status,
-         opening_published_at=v_log.opening_published_at,closing_published_at=v_log.closing_published_at,
-         updated_at=now()
-   where market_id=p_market_id and result_date=v_market_date;
-
-  return jsonb_build_object('status','processed','market_id',p_market_id,'market_date',v_market_date,
-                            'opening_status',v_log.opening_status,'closing_status',v_log.closing_status);
-end;
-$$;
-revoke all on function public.process_emergency_market(text) from public, anon, authenticated;
-grant execute on function public.process_emergency_market(text) to service_role;
-
--- Internal chart helper is not an API endpoint.
-revoke all on function public.lr_emergency_upsert_chart_day(jsonb,date,text,text) from public, anon, authenticated, service_role;
-) then
+  if exists (select 1 from jsonb_array_elements_text(v_cfg.weekly_results) as pool(candidate) where candidate !~ '^[0-9]{3}-[0-9]{2}-[0-9]{3}$') then
     return jsonb_build_object('status','backup_pool_invalid_format');
   end if;
 
@@ -250,6 +179,8 @@ revoke all on function public.lr_emergency_upsert_chart_day(jsonb,date,text,text
                                  extract(hour from v_close)::int,extract(minute from v_close)::int,0,'Asia/Kolkata');
   if v_close <= v_open then v_close_due := v_close_due + interval '1 day'; end if;
   v_close_due := v_close_due + make_interval(mins=>greatest(0,least(180,v_cfg.closing_delay_minutes)));
+  -- Preserve the intended opening-then-closing sequence even if delays are configured unusually.
+  if v_close_due < v_open_due then v_close_due := v_open_due; end if;
   v_week_start := v_market_date - (extract(isodow from v_market_date)::integer-1);
 
   select * into v_log from public.emergency_publish_log
