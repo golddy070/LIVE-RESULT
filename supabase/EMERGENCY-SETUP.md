@@ -57,7 +57,7 @@ select cron.schedule(
 - Save exactly seven unique backup values in `000-00-000` format in the new Emergency Backup admin panel.
 - Confirm the market's normal opening/closing times, active state, and working-day setting in Market Settings.
 - Keep Emergency Enabled off until the migration, function, secrets, and cron schedule have all been verified.
-- Test first with a dedicated test market and short delays. Confirm the log records and public result/chart output before enabling production markets.
+- Because this scheduler is intentionally restricted to BAGHYASHREE, SOLAPUR DAY and SOLAPUR NIGHT, do not use or add a separate test market. Keep all three emergency switches OFF while validating deployment, authentication, scheduler responses, logs, and manual-result locks. For a live publishing test, use one of these three markets only after explicit approval, with a controlled test window and a known-safe result pool. Confirm the opening and closing stages, log records, public result/chart output, and manual-lock behavior before enabling normal emergency operation.
 
 ## Operational checks
 
