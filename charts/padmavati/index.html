@@ -1,26 +1,180 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#FFD8A8">
-<title>PADMAVATI Chart | LIVE RESULT</title>
-<meta name="description" content="View the latest PADMAVATI market result and historical PADMAVATI chart on LIVE RESULT.">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FFD8A8">
+  <script>try{if(localStorage.getItem("lr-theme")==="dark")document.documentElement.classList.add("dark-preload")}catch(e){}</script>
+  <style>html,body{background:linear-gradient(180deg,#FFD8A8 0%,#FFC47E 100%);min-height:100%;color:#111827}html.dark-preload,html.dark-preload body{background:#292538!important;color:#f7f9ff!important}</style>
+  <meta name="description" content="View the latest PADMAVATI result and historical PADMAVATI chart on LIVE RESULT.">
+  <title>PADMAVATI Chart | LIVE RESULT</title>
+  <style>html,body{margin:0;min-height:100%;background:linear-gradient(180deg,#FFD8A8 0%,#FFC47E 100%);color:#111827}body{font-family:Arial,Helvetica,sans-serif;background:linear-gradient(180deg,#FFD8A8 0%,#FFC47E 100%)}body.dark{background:#292538;color:#f7f9ff}.page-shell>.section-block{border:1.5px solid #D81B60;border-radius:18px;background:linear-gradient(180deg,#FFD8A8 0%,#FFC47E 100%)}.site-header{background:linear-gradient(180deg,#FFD8A8 0%,#FFC47E 100%);border-bottom:2px solid #D81B60}.top-banner-slot{min-height:5cm;border:1.5px solid #D81B60;border-radius:13px;background:linear-gradient(180deg,#FFD8A8 0%,#FFC47E 100%)}body.dark .page-shell>.section-block,body.dark .site-header,body.dark .top-banner-slot{background:linear-gradient(180deg,#332b36 0%,#292538 100%);border-color:#b94b78}</style>
+  <link rel="stylesheet" href="styles.css?v=market-chart-seo-1">
 <link rel="canonical" href="https://liveresult.in/charts/padmavati/">
-<meta property="og:type" content="website">
-<meta property="og:title" content="PADMAVATI Chart | LIVE RESULT">
-<meta property="og:description" content="View the latest PADMAVATI market result and historical PADMAVATI chart on LIVE RESULT.">
-<meta property="og:url" content="https://liveresult.in/charts/padmavati/">
-<link rel="stylesheet" href="../../market-chart.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"PADMAVATI Chart | LIVE RESULT","url":"https://liveresult.in/charts/padmavati/","description":"View the latest PADMAVATI market result and historical PADMAVATI chart on LIVE RESULT."}</script>
+<meta property="og:type" content="website"><meta property="og:title" content="PADMAVATI Chart | LIVE RESULT"><meta property="og:description" content="View the latest PADMAVATI result and historical PADMAVATI chart on LIVE RESULT."><meta property="og:url" content="https://liveresult.in/charts/padmavati/">
 </head>
-<body data-market-id="market-1">
-<main class="wrap">
-<header class="top"><a class="brand" href="/">LIVE RESULT</a><a class="back" href="/">← Home</a></header>
-<section class="panel"><span class="eyebrow">LIVE RESULT · MARKET CHART</span><h1 class="h1" id="marketName">PADMAVATI CHART</h1><span class="eyebrow" id="latestLabel">LATEST PADMAVATI RESULT</span><div class="latest" id="latest">Loading…</div>
-<div class="switch" aria-label="Chart type"><button type="button" class="active" data-mode="panel">PANEL CHART</button><button type="button" data-mode="jodi">JODI CHART</button></div>
-<div id="history" aria-live="polite">Loading chart history…</div></section>
-<p class="foot">LIVE RESULT · <a href="/">View all market results and homepage updates</a></p>
-</main>
-<script src="../../market-chart.js" defer></script>
-</body></html>
+<body><script>try{if(localStorage.getItem("lr-theme")==="dark")document.body.classList.add("dark");}catch(e){}</script>
+
+  <main id="home" class="page-shell">
+  <header class="site-header">
+    <div class="brand-wrap">
+      <a class="brand" href="/" aria-label="LIVE RESULT home">LIVE RESULT</a>
+    </div>
+    <div class="header-controls">
+      <label class="language-control">
+        <span class="sr-only">Choose language</span>
+        <select id="language" aria-label="Choose language">
+          <option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option>
+        </select>
+      </label>
+      <button id="themeToggle" class="icon-control theme-toggle" type="button" aria-label="Switch to dark theme" title="Change theme"><span id="themeIcon">☀️</span></button>
+      <div class="nav-anchor">
+        <button id="menuToggle" class="icon-control hamburger" type="button" aria-label="Open navigation" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+        <nav id="radialMenu" class="radial-menu" aria-label="Quick navigation" hidden>
+          <button type="button" class="radial-item" data-action="charts" aria-label="Charts" title="Charts">📊</button>
+          <button type="button" class="radial-item" data-action="whatsapp" aria-label="WhatsApp" title="WhatsApp">🟢</button>
+          <button type="button" class="radial-item" data-action="youtube" aria-label="YouTube" title="YouTube">▶️</button>
+        </nav>
+      </div>
+    </div>
+  </header>
+    <section id="announcement" class="announcement" hidden aria-live="polite">
+      <div class="announcement-icon">📢</div>
+      <h2 id="announcementTitle">ANNOUNCEMENT</h2>
+      <p id="announcementMessage"></p>
+    </section>
+
+    <section id="topBanner" class="top-banner-slot" role="region" aria-label="Site description and photo" hidden><div id="topBannerContent" class="top-banner-content"></div></section>
+
+    <section id="todayLuckyBanner" class="today-lucky-banner" aria-label="Today Lucky Number">
+      <div class="lucky-banner-title">TODAY LUCKY NUMBER</div>
+      <div class="lucky-banner-grid">
+        <div class="lucky-golden">
+          <h2>GOLDEN ANK</h2>
+          <div id="goldenAnkNumbers" class="golden-ank-numbers" aria-live="polite">— · — · — · —</div>
+        </div>
+        <div class="lucky-divider" aria-hidden="true"></div>
+        <div class="lucky-final">
+          <h2>FINAL ANK</h2>
+          <div class="final-ank-window"><div id="finalAnkTicker" class="final-ank-ticker" aria-live="polite"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="live-section section-block" aria-labelledby="liveHeading">
+      <div class="section-heading">
+        <span class="eyebrow" id="liveEyebrow">LIVE UPDATES</span>
+        <h1 id="liveHeading">LIVE UPDATE</h1>
+        <span class="live-pill"><i></i><span id="liveLabel">LIVE</span></span>
+      </div>
+      <div id="liveRows" class="live-rows" aria-live="polite"></div>
+      <div class="live-refresh-wrap"><button id="liveRefreshButton" class="live-pill live-refresh-button" type="button" aria-label="Refresh live market updates"><span class="refresh-symbol" aria-hidden="true">↻</span><span>REFRESH</span></button></div>
+    </section>
+
+    <section class="results-section section-block" aria-labelledby="resultsHeading">
+      <div class="section-heading">
+        <span class="eyebrow" id="resultsEyebrow">LATEST MARKET INFORMATION</span>
+        <h2 id="resultsHeading">ALL MARKET RESULTS</h2>
+      </div>
+      <div id="markets" class="markets" aria-live="polite"></div>
+    </section>
+
+    <section class="fun-section section-block" aria-labelledby="funHeading">
+      <div class="section-heading">
+        <span class="eyebrow" id="funEyebrow">JUST FOR FUN</span>
+        <h2 id="funHeading">FUN ZONE</h2>
+        <p id="funDescription">Spin the wheels for entertainment only. These games are not connected to market results.</p>
+      </div>
+      <div class="roulette-list">
+        <article class="roulette-card">
+          <h3 id="singleHeading">SINGLE DIGIT ROULETTE</h3>
+          <p id="singleHint">Tap the wheel to spin · 0–9</p>
+          <div class="wheel-wrap">
+            <span class="wheel-pointer" aria-hidden="true"></span>
+            <canvas id="singleWheel" class="roulette-wheel" width="640" height="640" role="button" tabindex="0" aria-label="Tap to spin single digit roulette"></canvas>
+            <div id="singlePopup" class="winner-popup" hidden><strong>YOUR LUCKY NUMBER!</strong><span id="singleWinner">0</span></div>
+          </div>
+        </article>
+        <article class="roulette-card">
+          <h3 id="doubleHeading">DOUBLE DIGIT ROULETTE</h3>
+          <p id="doubleHint">Tap the wheel to spin · 00–99</p>
+          <div class="wheel-wrap">
+            <span class="wheel-pointer" aria-hidden="true"></span>
+            <canvas id="doubleWheel" class="roulette-wheel" width="800" height="800" role="button" tabindex="0" aria-label="Tap to spin double digit roulette"></canvas>
+            <div id="doublePopup" class="winner-popup" hidden><strong>YOUR LUCKY NUMBER!</strong><span id="doubleWinner">00</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="cartoon-section section-block" aria-labelledby="cartoonHeading">
+      <div class="section-heading"><span class="eyebrow" id="cartoonEyebrow">A LITTLE FUN</span><h2 id="cartoonHeading">CARTOON</h2></div>
+      <div class="image-placeholder" id="cartoonPlaceholder">Admin-uploaded cartoon image will appear here.</div>
+    </section>
+
+    <section class="slides-section" id="marketSlides" aria-label="Daily market slides" hidden>
+      <div class="slides-track" id="slidesTrack" aria-live="polite"></div>
+    </section>
+
+    <section class="blog-section section-block" aria-labelledby="blogHeading">
+      <div class="section-heading"><span class="eyebrow" id="blogEyebrow"></span><h2 id="blogHeading"></h2></div>
+      <div id="blogList" class="blog-list"><p class="empty-copy">No blog posts published yet.</p></div>
+    </section>
+
+    <section class="contact-section section-block" aria-labelledby="contactHeading">
+      <div class="section-heading"><span class="eyebrow" id="contactEyebrow"></span><h2 id="contactHeading"></h2></div>
+      <div class="contact-links">
+        <a href="#" class="contact-link" id="phoneContactLink" hidden>☎ <span id="phoneLabel"></span></a>
+        <a href="#" class="contact-link" id="emailContactLink" hidden>✉ <span id="emailLabel"></span></a>
+      </div>
+      <div class="social-links" aria-label="Social links">
+        <a href="#" data-social="whatsapp" aria-label="WhatsApp" hidden><svg class="social-logo" viewBox="0 0 32 32" role="img" aria-label="WhatsApp"><circle cx="16" cy="16" r="15" fill="#25D366"/><path fill="#fff" d="M23.4 8.6a10.3 10.3 0 0 0-16.2 12.3L5.8 26l5.3-1.4A10.3 10.3 0 0 0 23.4 8.6Zm-7.3 15a8.5 8.5 0 0 1-4.3-1.2l-.3-.2-3.1.8.8-3-.2-.3a8.5 8.5 0 1 1 7.1 3.9Zm4.7-6.4c-.3-.2-1.7-.9-2-.9s-.5-.2-.7.2-.8.9-1 1.1-.4.2-.7.1a7 7 0 0 1-2.1-1.3 7.8 7.8 0 0 1-1.4-1.8c-.2-.3 0-.5.1-.7l.5-.5c.1-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-.9-2.1c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.6.1-.9.4s-1.2 1.2-1.2 2.8 1.2 3.2 1.4 3.4a12.8 12.8 0 0 0 4.9 4.3c.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.2-1.4s-.2-.2-.5-.4Z"/></svg><span class="social-name">WhatsApp</span></a>
+        <a href="#" data-social="instagram" aria-label="Instagram" hidden><svg class="social-logo" viewBox="0 0 32 32" role="img" aria-label="Instagram"><defs><linearGradient id="igBrandGradient" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#FFB347"/><stop offset=".48" stop-color="#E1306C"/><stop offset="1" stop-color="#833AB4"/></linearGradient></defs><rect x="1" y="1" width="30" height="30" rx="9" fill="url(#igBrandGradient)"/><rect x="7" y="7" width="18" height="18" rx="5" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="16" cy="16" r="4.3" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="22" cy="10.5" r="1.4" fill="#fff"/></svg><span class="social-name">Instagram</span></a>
+        <a href="#" data-social="telegram" aria-label="Telegram" hidden><svg class="social-logo" viewBox="0 0 32 32" role="img" aria-label="Telegram"><circle cx="16" cy="16" r="15" fill="#229ED9"/><path fill="#fff" d="m25.7 8.3-3.6 17c-.3 1.2-1 1.5-2 .9l-5.5-4.1-2.7 2.6c-.3.3-.5.5-1 .5l.4-5.6 10.2-9.2c.5-.4-.1-.7-.7-.3L8.2 22l-5.4-1.7c-1.2-.4-1.2-1.2.3-1.8L24 10.1c1-.4 2 .2 1.7 1.8Z" transform="translate(2 0) scale(.9)"/></svg><span class="social-name">Telegram</span></a>
+        <a href="#" data-social="youtube" aria-label="YouTube" hidden><svg class="social-logo" viewBox="0 0 32 32" role="img" aria-label="YouTube"><rect x="1" y="5" width="30" height="22" rx="7" fill="#FF0033"/><path d="M13 11v10l9-5-9-5Z" fill="#fff"/></svg><span class="social-name">YouTube</span></a>
+      </div>
+    </section>
+
+    <section id="announcement2" class="announcement announcement-secondary" hidden aria-live="polite">
+      <div class="announcement-icon">📢</div>
+      <h2 id="announcement2Title"></h2>
+      <p id="announcement2Message"></p>
+    </section>
+    <section id="customContentBlock" class="announcement announcement-secondary custom-content-block" hidden aria-live="polite">
+      <h2 id="customContentTitle"></h2>
+      <p id="customContentMessage"></p>
+    </section>
+
+    <section id="disclaimerSection" class="disclaimer-section section-block" aria-labelledby="disclaimerHeading">
+      <h2 id="disclaimerHeading">DISCLAIMER</h2>
+      <p id="disclaimerParagraph1">LIVE RESULT provides market-result information and historical charts for general informational and educational purposes only. We do not operate, promote, or claim affiliation with any betting, gambling, or Matka business. Information may be delayed, incomplete, or inaccurate, and no result or chart is a guarantee of future outcomes.</p>
+      <p id="disclaimerParagraph2">Visitors are responsible for understanding and following the laws and regulations applicable in their location. Please do not use this website where access to such information is restricted or unlawful. Use the website at your own discretion; LIVE RESULT is not responsible for decisions or losses arising from reliance on information displayed here.</p>
+      <p id="disclaimerParagraph3">If you do not agree with this disclaimer, please leave the website. All website content is provided for personal informational use; reproduction or redistribution without permission is not allowed.</p>
+    </section>
+  </main>
+  <footer class="site-footer"><p id="footerText">LIVE RESULT</p></footer>
+
+  <dialog id="chartDialog" class="chart-dialog chart-fullscreen">
+ <div class="dialog-head"><div><span class="eyebrow">MARKET CHART</span><h2 id="chartTitle">MARKET CHART</h2></div><button id="closeChart" class="dialog-close" type="button" aria-label="Back to results" title="Back to results">←</button></div>
+  <div class="chart-mode-switch chart-mode-switch-top" role="group" aria-label="Chart type">
+   <button id="panelChartToggle" type="button" class="selected" aria-pressed="true">PANEL CHART</button>
+   <button id="jodiChartToggle" type="button" aria-pressed="false">JODI CHART</button>
+  </div>
+  <section class="chart-latest"><span id="chartLatestLabel" class="eyebrow">MARKET</span><div id="chartLatestResult" class="result-number">—</div></section>
+ <div id="allChartsContent" class="all-charts-content"></div>
+ <section class="chart-latest chart-latest-footer" aria-live="polite" aria-label="Latest market result at chart footer"><span id="chartFooterLatestLabel" class="eyebrow">MARKET</span><div id="chartFooterLatestResult" class="result-number">—</div></section>
+ <div class="chart-mode-switch chart-mode-switch-bottom" id="chartModeBottom" role="group" aria-label="Chart type at bottom">
+  <button type="button" data-chart-mode="panel" class="selected" aria-pressed="true">PANEL CHART</button>
+  <button type="button" data-chart-mode="jodi" aria-pressed="false">JODI CHART</button>
+ </div>
+</dialog>
+  <dialog id="marketPicker" class="chart-dialog">
+    <div class="dialog-head"><div><span class="eyebrow">SELECT A MARKET</span><h2 id="pickerTitle">CHARTS</h2></div><button id="closePicker" class="dialog-close" type="button" aria-label="Close">×</button></div>
+    <div id="pickerMarkets" class="picker-markets"></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js?v=market-chart-seo-1"></script>
+</body>
+</html>
