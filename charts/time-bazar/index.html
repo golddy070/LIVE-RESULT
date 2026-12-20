@@ -173,6 +173,7 @@
     <div id="pickerMarkets" class="picker-markets"></div>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>const chartRoute=new URL(location.href);chartRoute.searchParams.set("chart","market-2");chartRoute.searchParams.set("mode","panel");history.replaceState({chartView:true},"",chartRoute.pathname+chartRoute.search);</script>
   <script src="../../app.js?v=market-chart-seo-1"></script>
 </body>
 </html>
