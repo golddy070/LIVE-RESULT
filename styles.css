@@ -2425,4 +2425,4 @@ body.dark .top-banner-description{color:#111!important;}
 .market-chart-link{display:block;margin:9px auto 0;text-align:center;color:#9b174a;font-size:12px;font-weight:800;letter-spacing:.45px;text-decoration:underline;text-underline-offset:3px}
 
 /* Market chart title is a direct, accessible link back to the homepage. */
-.chart-title-home-link{color:inherit;text-decoration:none;cursor:pointer}.chart-title-home-link:focus-visible{outline:3px solid var(--lr-magenta);outline-offset:4px;border-radius:4px}
+.chart-title-home-link{color:inherit;text-decoration:none;cursor:pointer;outline:0;border:0;box-shadow:none}.chart-title-home-link:focus,.chart-title-home-link:focus-visible,.chart-title-home-link:active{outline:0;border:0;box-shadow:none}
