@@ -2420,3 +2420,6 @@ body.dark .golden-ank-numbers{color:#9BC7FF!important}
 .top-banner-description{order:1!important;flex:1 1 0!important;min-width:0!important;width:auto!important;max-height:6em!important;margin:0!important;overflow:hidden!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:4!important;text-align:center!important;color:#111!important;font-family:Arial,Helvetica,sans-serif!important;font-size:clamp(14px,3.6vw,18px)!important;font-weight:800!important;font-style:italic!important;line-height:1.5!important;white-space:normal!important;overflow-wrap:anywhere!important;}
 body.dark .top-banner-description{color:#111!important;}
 @media(max-width:360px){.top-banner-photo,.top-banner-image-placeholder{flex-basis:78px!important;width:78px!important;height:78px!important;min-width:78px!important}.top-banner-content{gap:9px!important}.top-banner-description{font-size:13px!important;}}
+
+/* Dedicated SEO chart links on homepage market cards */
+.market-chart-link{display:block;margin:9px auto 0;text-align:center;color:#9b174a;font-size:12px;font-weight:800;letter-spacing:.45px;text-decoration:underline;text-underline-offset:3px}
