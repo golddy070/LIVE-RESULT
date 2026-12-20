@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://liveresult.in/</loc>
-  </url>
+  <url><loc>https://liveresult.in/</loc></url>
+  <url><loc>https://liveresult.in/charts/shridevi/</loc></url>
+  <url><loc>https://liveresult.in/charts/padmavati/</loc></url>
+  <url><loc>https://liveresult.in/charts/time-bazar/</loc></url>
+  <url><loc>https://liveresult.in/charts/solapur-day/</loc></url>
+  <url><loc>https://liveresult.in/charts/milan-day/</loc></url>
+  <url><loc>https://liveresult.in/charts/rajdhani-day/</loc></url>
+  <url><loc>https://liveresult.in/charts/kalyan/</loc></url>
+  <url><loc>https://liveresult.in/charts/shridevi-night/</loc></url>
+  <url><loc>https://liveresult.in/charts/padmavati-night/</loc></url>
+  <url><loc>https://liveresult.in/charts/solapur-night/</loc></url>
+  <url><loc>https://liveresult.in/charts/milan-night/</loc></url>
+  <url><loc>https://liveresult.in/charts/kalyan-night/</loc></url>
+  <url><loc>https://liveresult.in/charts/rajdhani-night/</loc></url>
+  <url><loc>https://liveresult.in/charts/main-bazar/</loc></url>
 </urlset>
