@@ -87,6 +87,9 @@ function formatMarketClock(value){
   const [hour,minute]=value.split(":").map(Number);
   return (hour%12||12)+":"+String(minute).padStart(2,"0")+" "+(hour>=12?"PM":"AM");
 }
+function marketChartSlug(name){
+  return String(name||"market").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"market";
+}
 function renderMarkets(){
   const visibleMarkets=markets.map((m,i)=>({m,i})).filter(x=>x.m.active!==false);
   const labels=translations[$("language").value]||translations.en;
@@ -98,7 +101,7 @@ function renderMarkets(){
     return '<article class="market'+(highlight?' market-highlight-'+highlight:'')+'"><div class="market-name-row"><h3>'+cleanPublicText(m.name,50)+'</h3><span class="market-days live-stars" role="img" aria-label="Live rating">★★★★★</span></div>'+
       '<div class="result-number">'+renderMainResult(m.result)+'</div>'+
       (timeLabel?'<p class="market-time">'+timeLabel+'</p>':"")+
-      '<div class="market-actions"><button class="market-action-button chart-action-jodi" type="button" data-chart="'+i+'" data-chart-mode="jodi">'+labels.jodi+'</button><button class="market-action-button chart-action-panel" type="button" data-chart="'+i+'" data-chart-mode="panel">'+labels.panel+'</button></div><a class="market-chart-link" href="/charts/'+(["shridevi","padmavati","time-bazar","solapur-day","milan-day","rajdhani-day","kalyan","shridevi-night","padmavati-night","solapur-night","milan-night","kalyan-night","rajdhani-night","main-bazar"][i]||"")+'/">VIEW FULL CHART</a></article>';
+      '<div class="market-actions"><button class="market-action-button chart-action-jodi" type="button" data-chart="'+i+'" data-chart-mode="jodi">'+labels.jodi+'</button><button class="market-action-button chart-action-panel" type="button" data-chart="'+i+'" data-chart-mode="panel">'+labels.panel+'</button></div><a class="market-chart-link" href="/charts/'+encodeURIComponent(marketChartSlug(m.name))+'/">VIEW FULL CHART</a></article>';
   }).join("");
   $("pickerMarkets").innerHTML=visibleMarkets.map(({m,i})=>'<button type="button" data-pick-chart="'+i+'">'+cleanPublicText(m.name,50)+'</button>').join("");
   renderScheduledContent();
