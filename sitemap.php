@@ -22,7 +22,7 @@ echo "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n";
 echo "  <url><loc>https://liveresult.in/</loc></url>\n";
 foreach ($markets as $market) {
     $pretty = 'https://liveresult.in/charts/' . rawurlencode($market['slug']) . '/';
-    $share = 'https://liveresult.in/?chart=' . rawurlencode($market['id']) . '&amp;mode=panel';
+    $share = 'https://liveresult.in/?chart=' . rawurlencode($market['id']) . '&mode=panel';
     echo '  <url><loc>' . lr_xml($pretty) . "</loc></url>\n";
     echo '  <url><loc>' . lr_xml($share) . "</loc></url>\n";
 }
