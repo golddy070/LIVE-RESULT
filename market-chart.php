@@ -17,16 +17,6 @@ try {
     exit('Market chart is temporarily unavailable. Please try again shortly.');
 }
 
-if ($debugLookup) {
-    header('Content-Type: application/json; charset=UTF-8');
-    echo json_encode([
-        'received_slug' => $requestedSlug,
-        'market_count' => count($routes),
-        'available_slugs' => array_column($routes, 'slug')
-    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
-    exit;
-}
-
 $market = null;
 $normalizedRequest = preg_replace('/[^a-z0-9]+/', '', $requestedSlug);
 foreach ($routes as $candidate) {
@@ -47,6 +37,18 @@ foreach ($routes as $candidate) {
         break;
     }
 }
+if ($debugLookup) {
+    header('Content-Type: application/json; charset=UTF-8');
+    echo json_encode([
+        'received_slug' => $requestedSlug,
+        'normalized_request' => $normalizedRequest,
+        'market_count' => count($routes),
+        'matched_market' => $market,
+        'available_slugs' => array_column($routes, 'slug')
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
 if ($market === null) {
     http_response_code(404);
     exit('Market chart not found.');
