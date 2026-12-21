@@ -1,0 +1,12 @@
+Options -Indexes
+RewriteEngine On
+
+# Keep the public sitemap URL unchanged while generating its contents from
+# the currently published Supabase market list.
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+# Existing static chart folders continue to be served normally. Only new
+# market slugs are handled by the dynamic chart template.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^charts/([a-z0-9-]+)/?$ market-chart.php?slug=$1 [L,QSA,NC]
