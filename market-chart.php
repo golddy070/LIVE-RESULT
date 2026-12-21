@@ -3,7 +3,8 @@ require_once __DIR__ . '/market-seo.php';
 
 $requestedSlug = strtolower(trim(rawurldecode((string)($_GET['slug'] ?? ''))));
 $requestedSlug = trim($requestedSlug, "/ \\t\\n\\r\\0\\x0B");
-if ($requestedSlug === '' || !preg_match('/^[a-z0-9-]+$/', $requestedSlug)) {
+$debugLookup = isset($_GET['debug']) && $_GET['debug'] === '1';
+if (!$debugLookup && ($requestedSlug === '' || !preg_match('/^[a-z0-9-]+$/', $requestedSlug))) {
     http_response_code(404);
     exit('Market chart not found.');
 }
@@ -14,6 +15,16 @@ try {
     http_response_code(503);
     header('Retry-After: 60');
     exit('Market chart is temporarily unavailable. Please try again shortly.');
+}
+
+if ($debugLookup) {
+    header('Content-Type: application/json; charset=UTF-8');
+    echo json_encode([
+        'received_slug' => $requestedSlug,
+        'market_count' => count($routes),
+        'available_slugs' => array_column($routes, 'slug')
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+    exit;
 }
 
 $market = null;
