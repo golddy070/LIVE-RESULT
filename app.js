@@ -98,7 +98,7 @@ function renderMarkets(){
     return '<article class="market'+(highlight?' market-highlight-'+highlight:'')+'"><div class="market-name-row"><h3>'+cleanPublicText(m.name,50)+'</h3><span class="market-days live-stars" role="img" aria-label="Live rating">★★★★★</span></div>'+
       '<div class="result-number">'+renderMainResult(m.result)+'</div>'+
       (timeLabel?'<p class="market-time">'+timeLabel+'</p>':"")+
-      '<div class="market-actions"><button class="market-action-button chart-action-jodi" type="button" data-chart="'+i+'" data-chart-mode="jodi">'+labels.jodi+'</button><button class="market-action-button chart-action-panel" type="button" data-chart="'+i+'" data-chart-mode="panel">'+labels.panel+'</button></div><a class="market-chart-link" href="/charts/'+(["shridevi","padmavati","time-bazar","solapur-day","milan-day","rajdhani-day","kalyan","shridevi-night","padmavati-night","solapur-night","milan-night","kalyan-night","rajdhani-night","main-bazar"][i]||"")+'/">VIEW FULL CHART</a></article>';
+      '<div class="market-actions"><button class="market-action-button chart-action-jodi" type="button" data-chart="'+i+'" data-chart-mode="jodi">'+labels.jodi+'</button><button class="market-action-button chart-action-panel" type="button" data-chart="'+i+'" data-chart-mode="panel">'+labels.panel+'</button></div><a class="market-chart-link" href="/?chart='+encodeURIComponent(String(m.id||("market-"+i)))+'&mode=panel">VIEW FULL CHART</a></article>';
   }).join("");
   $("pickerMarkets").innerHTML=visibleMarkets.map(({m,i})=>'<button type="button" data-pick-chart="'+i+'">'+cleanPublicText(m.name,50)+'</button>').join("");
   renderScheduledContent();
