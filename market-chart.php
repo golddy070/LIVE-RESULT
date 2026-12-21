@@ -38,13 +38,28 @@ foreach ($routes as $candidate) {
     }
 }
 if ($debugLookup) {
+    $matchTrace = [];
+    foreach ($routes as $candidate) {
+        $candidateSlug = strtolower((string)($candidate['slug'] ?? ''));
+        $nameSlug = lr_seo_slug((string)($candidate['name'] ?? ''));
+        $normalizedCandidate = preg_replace('/[^a-z0-9]+/', '', $candidateSlug);
+        $normalizedName = preg_replace('/[^a-z0-9]+/', '', $nameSlug);
+        $matchTrace[] = [
+            'candidate' => $candidate,
+            'candidate_slug_equals_request' => ($candidateSlug === $requestedSlug),
+            'name_slug_equals_request' => ($nameSlug === $requestedSlug),
+            'normalized_candidate_equals_request' => ($normalizedCandidate === $normalizedRequest),
+            'normalized_name_equals_request' => ($normalizedName === $normalizedRequest)
+        ];
+    }
     header('Content-Type: application/json; charset=UTF-8');
     echo json_encode([
         'received_slug' => $requestedSlug,
         'normalized_request' => $normalizedRequest,
         'market_count' => count($routes),
         'matched_market' => $market,
-        'available_slugs' => array_column($routes, 'slug')
+        'first_candidate' => $routes[0] ?? null,
+        'match_trace' => $matchTrace
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
     exit;
 }
