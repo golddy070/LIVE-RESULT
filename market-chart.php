@@ -1,7 +1,8 @@
 <?php
 require_once __DIR__ . '/market-seo.php';
 
-$requestedSlug = strtolower(trim((string)($_GET['slug'] ?? '')));
+$requestedSlug = strtolower(trim(rawurldecode((string)($_GET['slug'] ?? ''))));
+$requestedSlug = trim($requestedSlug, "/ \\t\\n\\r\\0\\x0B");
 if ($requestedSlug === '' || !preg_match('/^[a-z0-9-]+$/', $requestedSlug)) {
     http_response_code(404);
     exit('Market chart not found.');
@@ -16,8 +17,21 @@ try {
 }
 
 $market = null;
+$normalizedRequest = preg_replace('/[^a-z0-9]+/', '', $requestedSlug);
 foreach ($routes as $candidate) {
-    if ($candidate['slug'] === $requestedSlug) {
+    $candidateSlug = strtolower((string)$candidate['slug']);
+    $nameSlug = lr_seo_slug((string)$candidate['name']);
+    $normalizedCandidate = preg_replace('/[^a-z0-9]+/', '', $candidateSlug);
+    $normalizedName = preg_replace('/[^a-z0-9]+/', '', $nameSlug);
+
+    // Accept the canonical generated slug, or its normalized market-name form.
+    // This also handles harmless URL encoding and separator differences.
+    if (
+        $candidateSlug === $requestedSlug ||
+        $nameSlug === $requestedSlug ||
+        $normalizedCandidate === $normalizedRequest ||
+        $normalizedName === $normalizedRequest
+    ) {
         $market = $candidate;
         break;
     }
